@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="green_dark">#2B4A10</color>
+    <color name="green_primary">#3F6212</color>
+    <color name="green_text_soft">#5B7A2E</color>
+    <color name="green_panel">#A6C474</color>
+    <color name="green_tile">#D6E4B6</color>
+    <color name="green_tile_stroke">#B6CC8A</color>
+    <color name="green_card">#EEF3D8</color>
+    <color name="green_card_stroke">#D3DFAE</color>
+    <color name="green_bg_top">#C2DA8E</color>
+    <color name="cream_bg">#FAFBF2</color>
+    <color name="star_light">#9DBF68</color>
+    <color name="star_dark">#7FA648</color>
+    <color name="text_muted">#4A5A38</color>
+    <color name="white">#FFFFFF</color>
+</resources>

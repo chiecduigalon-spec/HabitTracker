@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Streak</string>
+
+    <!-- Màn Streak -->
+    <string name="day_format">Day %d</string>
+    <string name="back">Quay lại</string>
+    <string name="notification">Thông báo</string>
+    <string name="badges_title">Huy hiệu đã đạt</string>
+    <string name="progress_format">%1$d/%2$d</string>
+    <string name="challenge_duration_format">(%d ngày)</string>
+    <string name="locked">Chưa mở khóa</string>
+
+    <!-- Thứ trong tuần -->
+    <string name="mon">T2</string>
+    <string name="tue">T3</string>
+    <string name="wed">T4</string>
+    <string name="thu">T5</string>
+    <string name="fri">T6</string>
+    <string name="sat">T7</string>
+    <string name="sun">CN</string>
+
+    <!-- Huy hiệu (tên huy hiệu 4, 5 là tạm, bạn sửa lại cho đúng) -->
+    <string name="badge_1_name">Khởi đầu suôn sẻ</string>
+    <string name="badge_1_desc">(12 ngày nước)</string>
+    <string name="badge_2_name">Capybara Thủy</string>
+    <string name="badge_2_desc">(10 ngày nước)</string>
+    <string name="badge_3_name">Capybara Vận động</string>
+    <string name="badge_3_desc">(10 ngày nước)</string>
+    <string name="badge_4_name">Capybara Chăm chỉ</string>
+    <string name="badge_4_desc">(10 ngày nước)</string>
+    <string name="badge_5_name">Capybara Kiên trì</string>
+    <string name="badge_5_desc">(10 ngày nước)</string>
+
+    <!-- Thử thách -->
+    <string name="challenge_1">Chiến thần kỉ lục</string>
+    <string name="challenge_2">Chiến thần ăn uống</string>
+    <string name="challenge_3">Kỉ lục đọc sách</string>
+
+    <!-- Màn chúc mừng -->
+    <string name="congrats_title">CHÚC MỪNG</string>
+    <string name="congrats_date_format">Ngày %1$d tháng %2$d năm %3$d</string>
+    <string name="congrats_message">Bạn đã duy trì chuỗi !</string>
+    <string name="btn_continue">Tiếp tục</string>
+    <string name="decor_star">Ngôi sao trang trí</string>
+</resources>
