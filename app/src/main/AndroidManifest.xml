@@ -8,7 +8,7 @@
         android:theme="@style/Theme.StreakApp">
 
         <activity
-            android:name=".StatisticsActivity"
+            android:name=".StreakActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -17,13 +17,14 @@
         </activity>
 
         <activity
-            android:name=".StreakActivity"
+            android:name=".CongratulationActivity"
             android:exported="false" />
 
         <activity
-            android:name=".CongratulationActivity"
+            android:name=".StatisticsActivity"
             android:exported="false" />
     </application>
+
     <!--  mở MÀN THỐNG KÊ  xem giao diẹn thì thay đoạn code này
     <activity
         android:name=".StatisticsActivity"
