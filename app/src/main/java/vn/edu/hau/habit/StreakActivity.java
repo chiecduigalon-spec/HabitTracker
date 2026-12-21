@@ -1,4 +1,4 @@
-package com.example.streakapp;
+package vn.edu.hau.habit;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -13,6 +13,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+
 
 public class StreakActivity extends AppCompatActivity {
 

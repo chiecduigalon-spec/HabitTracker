@@ -330,7 +330,7 @@
             </FrameLayout>
 
             <FrameLayout
-                android:id="@+id/nav_mood"
+                android:id="@+id/nav_statistics"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1">
@@ -339,8 +339,8 @@
                     android:layout_width="28dp"
                     android:layout_height="28dp"
                     android:layout_gravity="center"
-                    android:contentDescription="Tâm trạng"
-                    android:src="@drawable/ic_nav_mood" />
+                    android:contentDescription="thống kê"
+                    android:src="@drawable/ic_thongke" />
             </FrameLayout>
 
             <Space
@@ -362,7 +362,7 @@
                     android:backgroundTint="@color/green_card_mid"
                     android:contentDescription="AI"
                     android:padding="6dp"
-                    android:src="@drawable/ic_nav_ai" />
+                    android:src="@drawable/ic_ai_bot" />
             </FrameLayout>
 
             <FrameLayout
@@ -380,15 +380,16 @@
             </FrameLayout>
         </LinearLayout>
 
-        <ImageView
-            android:id="@+id/nav_home"
-            android:layout_width="74dp"
-            android:layout_height="74dp"
-            android:layout_gravity="center_horizontal|top"
-            android:layout_marginTop="2dp"
-            android:contentDescription="Trang chủ"
-            android:scaleType="fitCenter"
-            android:src="@drawable/img_capy_center" />
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/btnCenterCapy"
+            android:layout_width="89dp"
+            android:layout_height="104dp"
+            android:layout_marginStart="160dp"
+            android:layout_marginBottom="100dp"
+            android:padding="4dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/img_capy_wave"
+            />
     </FrameLayout>
 
 </FrameLayout>

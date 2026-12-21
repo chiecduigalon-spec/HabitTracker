@@ -20,5 +20,10 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        NavHelper.bind(this, R.id.nav_statistics, StatisticsActivity.class, true);
+        NavHelper.bind(this, R.id.navHabit, MainHabitActivity.class, true);
     }
+
+
 }

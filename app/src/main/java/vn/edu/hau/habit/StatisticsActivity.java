@@ -1,4 +1,4 @@
-package com.example.streakapp;
+package vn.edu.hau.habit;
 
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;

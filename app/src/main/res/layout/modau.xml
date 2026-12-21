@@ -2,18 +2,19 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
+    android:id="@+id/main_modau"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/nen">
 
     <!-- Logo KAPiPii ở giữa -->
+
     <ImageView
         android:id="@+id/imgLogo"
-        android:layout_width="550dp"
-        android:layout_height="663dp"
-        android:layout_marginEnd="195dp"
-        android:layout_marginBottom="195dp"
+        android:layout_width="277dp"
+        android:layout_height="244dp"
+        android:layout_marginEnd="76dp"
+        android:layout_marginBottom="260dp"
         android:adjustViewBounds="true"
         android:contentDescription="@string/app_name"
         android:scaleType="fitCenter"
@@ -23,11 +24,12 @@
 
     <ImageView
         android:id="@+id/imageView8"
-        android:layout_width="459dp"
-        android:layout_height="294dp"
-        android:layout_marginBottom="457dp"
+        android:layout_width="356dp"
+        android:layout_height="214dp"
+        android:layout_marginBottom="196dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.709"
         app:layout_constraintStart_toStartOf="parent"
         app:srcCompat="@drawable/mot" />
 

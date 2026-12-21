@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.StreakApp" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <style name="Theme.HabitTracker" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">@color/green_primary</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondary">@color/green_panel</item>
@@ -11,7 +11,7 @@
     </style>
 
     <!-- Nút chính "Tiếp tục" -->
-    <style name="Widget.StreakApp.Button" parent="Widget.MaterialComponents.Button">
+    <style name="Widget.HabitTracker.Button" parent="Widget.MaterialComponents.Button">
         <item name="backgroundTint">@color/green_primary</item>
         <item name="strokeColor">@color/green_dark</item>
         <item name="strokeWidth">2dp</item>

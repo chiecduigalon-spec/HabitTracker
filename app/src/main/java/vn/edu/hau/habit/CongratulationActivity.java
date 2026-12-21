@@ -1,4 +1,4 @@
-package com.example.streakapp;
+package vn.edu.hau.habit;
 
 import android.os.Bundle;
 import android.widget.TextView;
