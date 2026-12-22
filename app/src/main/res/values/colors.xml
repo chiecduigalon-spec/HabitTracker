@@ -1,5 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="bg_gradient_top">#D6E9A7</color>
+    <color name="bg_gradient_bottom">#F7FBF0</color>
+    <color name="dark_green">#345617</color>
+    <color name="medium_green">#708D4A</color>
+    <color name="light_green_card">#E3F0CA</color>
+    <color name="journal_green_card">#C6E08D</color>
+    <color name="accent_orange">#FA9F64</color>
+    <color name="accent_red">#EB6B56</color>
+    <color name="accent_yellow">#F5B841</color>
+    <color name="panel_white">#FCFEF7</color>
+    <color name="text_dark">#283A18</color>
+    <color name="text_muted">#5D7048</color>
     <color name="bg_cream">#F7F8F0</color>
     <color name="green_header_top">#CBE092</color>
     <color name="green_dark">#36541C</color>
@@ -9,5 +20,4 @@
     <color name="orange_accent">#F48D5B</color>
     <color name="text_primary">#283D16</color>
     <color name="text_secondary">#677D52</color>
-    <color name="white">#FFFFFF</color>
 </resources>
