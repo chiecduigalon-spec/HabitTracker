@@ -44,6 +44,11 @@ public class StreakActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+
+        // Thanh navbar dưới (dùng NavHelper của nhóm)
+        NavHelper.bind(this, R.id.navHabit, MainHabitActivity.class, true);
+        NavHelper.bind(this, R.id.nav_statistics, StatisticsActivity.class, true);
+        NavHelper.bind(this, R.id.btnCenterCapy, MainActivity.class, true);
         findViewById(R.id.btnBell).setOnClickListener(v ->
                 Toast.makeText(this, "Thông báo", Toast.LENGTH_SHORT).show());
 

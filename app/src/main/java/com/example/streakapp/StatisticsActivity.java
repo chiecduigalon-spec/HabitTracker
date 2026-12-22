@@ -1,5 +1,6 @@
 package com.example.streakapp;
 
+import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -8,19 +9,14 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-/**
- * Màn Thống kê.
- * - Tab Tuần / Tháng.
- * - Chip "Tất cả": tỉ lệ hoàn thành + bản đồ thói quen.
- * - Chip Uống nước / Đi ngủ / Tập luyện / Đọc sách / Đi bộ / Thiền: thống kê chi tiết.
- * Dữ liệu bên dưới là DỮ LIỆU MẪU, sau này thay bằng dữ liệu thật (database).
- */
+
 public class StatisticsActivity extends AppCompatActivity {
 
     // Màu 5 mức độ (nhạt -> đậm) dùng cho cột và bản đồ thói quen
@@ -94,6 +90,14 @@ public class StatisticsActivity extends AppCompatActivity {
     private ScrollView scrollSheet;
     private TextView tvOverviewAvg, tvOverviewCaption, tvOverviewDelta, tvOverviewBest;
 
+    /** Về màn chính: nếu màn chính còn trong ngăn xếp thì dùng lại, đã bị đóng thì mở mới. */
+    private void goHome() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -136,7 +140,18 @@ public class StatisticsActivity extends AppCompatActivity {
         tvOverviewDelta.setBackground(pill(0xFFD8E5B8, 12, 0));
         tvOverviewDelta.setPadding(dp(10), dp(4), dp(10), dp(4));
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        // Nút back (mũi tên và phím Back của máy) -> về màn chính
+        findViewById(R.id.btnBack).setOnClickListener(v -> goHome());
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                goHome();
+            }
+        });
+
+        // Thanh navbar dưới (dùng NavHelper của nhóm). Tab thống kê đang chọn nên không cần gắn.
+        NavHelper.bind(this, R.id.navHabit, MainHabitActivity.class, true);
+        NavHelper.bind(this, R.id.btnCenterCapy, MainActivity.class, true);
 
         tabWeek.setOnClickListener(v -> {
             month = false;
