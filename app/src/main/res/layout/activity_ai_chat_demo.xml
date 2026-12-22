@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_header_gradient"
-    android:orientation="vertical"
     android:padding="16dp">
 
     <!-- 1. Thanh tiêu đề -->
-    <LinearLayout
-        android:layout_width="match_parent"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layout_header"
+        android:layout_width="0dp"
         android:layout_height="56dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageButton
             android:id="@+id/btn_back"
@@ -21,21 +23,28 @@
             android:background="@drawable/bg_ai_circle_dark"
             android:contentDescription="Quay lại"
             android:paddingStart="14dp"
-            android:paddingEnd="2dp"
             android:paddingTop="8dp"
+            android:paddingEnd="2dp"
             android:paddingBottom="8dp"
             android:src="@drawable/ic_ai_back"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/white" />
 
         <TextView
+            android:id="@+id/tv_chat_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:gravity="center"
             android:text="Capipii AI"
             android:textColor="@color/text_primary"
             android:textSize="30sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btn_history"
+            app:layout_constraintStart_toEndOf="@id/btn_back"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <ImageButton
             android:id="@+id/btn_history"
@@ -46,49 +55,66 @@
             android:padding="8dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_ai_history"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/white" />
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- 2. Hộp thông báo giới hạn AI -->
-    <LinearLayout
-        android:layout_width="match_parent"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layout_disclaimer"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:background="@drawable/bg_ai_disclaimer"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
         android:paddingHorizontal="12dp"
-        android:paddingVertical="10dp">
+        android:paddingVertical="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layout_header">
 
         <ImageView
+            android:id="@+id/iv_warning"
             android:layout_width="18dp"
             android:layout_height="18dp"
-            android:layout_marginEnd="8dp"
             android:contentDescription="Thông tin giới hạn"
             android:src="@drawable/ic_ai_warning"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/text_primary" />
 
         <TextView
+            android:id="@+id/tv_disclaimer"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_marginStart="8dp"
             android:text="AI chỉ gợi ý tự chăm sóc, không chẩn đoán hay điều trị"
             android:textColor="@color/text_primary"
-            android:textSize="12sp" />
-    </LinearLayout>
+            android:textSize="12sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/iv_warning"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- 3. Vùng hội thoại có thể cuộn -->
-    <ScrollView
-        android:layout_width="match_parent"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_chat"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_weight="1"
         android:fillViewport="true"
-        android:scrollbars="none">
+        android:scrollbars="none"
+        app:layout_constraintBottom_toTopOf="@id/layout_input"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layout_disclaimer">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/layout_chat_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
             android:paddingTop="14dp"
             android:paddingBottom="16dp">
 
@@ -97,7 +123,6 @@
                 android:id="@+id/tv_user_msg_sample"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="end"
                 android:layout_marginStart="48dp"
                 android:background="@drawable/bg_ai_msg_user"
                 android:maxWidth="280dp"
@@ -105,69 +130,87 @@
                 android:paddingVertical="10dp"
                 android:text="Tôi muốn cải thiện giấc ngủ"
                 android:textColor="@color/white"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="1.0"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <!-- 3.2. Tin nhắn AI (avatar + bong bóng sáng căn trái) -->
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/layout_bot_msg_sample"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:gravity="top"
-                android:orientation="horizontal">
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tv_user_msg_sample">
 
                 <ImageView
+                    android:id="@+id/iv_bot_avatar"
                     android:layout_width="38dp"
                     android:layout_height="38dp"
-                    android:layout_marginEnd="10dp"
                     android:background="@drawable/bg_ai_circle_dark"
                     android:backgroundTint="@color/green_olive"
                     android:contentDescription="Capipii AI"
                     android:padding="5dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/bot" />
+                    android:src="@drawable/bot"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/tv_bot_msg_sample"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
                     android:layout_marginEnd="24dp"
-                    android:layout_weight="1"
                     android:background="@drawable/bg_ai_msg_bot"
                     android:lineSpacingExtra="2dp"
                     android:paddingHorizontal="16dp"
                     android:paddingVertical="14dp"
                     android:text="Để ngủ sâu và tỉnh táo hơn, bạn nên cố định giờ lên giường và hạn chế dùng điện thoại 30 phút trước khi ngủ. Mình tạo sẵn bản nháp thói quen bên dưới để bạn tham khảo nhé!"
                     android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-            </LinearLayout>
+                    android:textSize="14sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/iv_bot_avatar"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- 3.3. Thẻ Bản nháp thói quen -->
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/card_habit_draft"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="32dp"
                 android:layout_marginTop="14dp"
                 android:layout_marginEnd="16dp"
                 android:background="@drawable/bg_ai_draft_card"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layout_bot_msg_sample">
 
                 <TextView
+                    android:id="@+id/tv_draft_header"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Bản nháp thói quen"
                     android:textColor="@color/text_primary"
                     android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/layout_draft_info"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tv_draft_header">
 
                     <ImageView
                         android:id="@+id/iv_draft_icon"
@@ -179,47 +222,56 @@
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_ai_moon"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
                         app:tint="@color/text_primary" />
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/tv_draft_title"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:text="Đi ngủ trước 23h30"
+                        android:textColor="@color/text_primary"
+                        android:textSize="16sp"
+                        app:layout_constraintBottom_toTopOf="@id/tv_draft_schedule"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/iv_draft_icon"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintVertical_chainStyle="packed" />
 
-                        <TextView
-                            android:id="@+id/tv_draft_title"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Đi ngủ trước 23h30"
-                            android:textColor="@color/text_primary"
-                            android:textSize="16sp" />
-
-                        <TextView
-                            android:id="@+id/tv_draft_schedule"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="23:30 - Hằng ngày"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </LinearLayout>
+                    <TextView
+                        android:id="@+id/tv_draft_schedule"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginTop="2dp"
+                        android:text="23:30 - Hằng ngày"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/iv_draft_icon"
+                        app:layout_constraintTop_toBottomOf="@id/tv_draft_title" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <!-- Hai nút thao tác trên bản nháp -->
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/layout_draft_actions"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:orientation="horizontal">
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/layout_draft_info">
 
                     <TextView
                         android:id="@+id/btn_edit_draft"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_marginEnd="10dp"
-                        android:layout_weight="1"
                         android:background="@drawable/bg_ai_btn_outline"
                         android:clickable="true"
                         android:focusable="true"
@@ -227,13 +279,17 @@
                         android:maxLines="1"
                         android:text="Chỉnh sửa"
                         android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
+                        android:textSize="15sp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/btn_confirm_draft"
+                        app:layout_constraintHorizontal_weight="1"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
                         android:id="@+id/btn_confirm_draft"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
-                        android:layout_weight="1"
                         android:background="@drawable/bg_ai_btn_outline"
                         android:clickable="true"
                         android:focusable="true"
@@ -241,35 +297,45 @@
                         android:maxLines="1"
                         android:text="Xác nhận tạo"
                         android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
-                </LinearLayout>
-            </LinearLayout>
+                        android:textSize="15sp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintHorizontal_weight="1"
+                        app:layout_constraintStart_toEndOf="@id/btn_edit_draft"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-        </LinearLayout>
-    </ScrollView>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <!-- 4. Thanh nhập tin nhắn dưới cùng -->
-    <LinearLayout
-        android:layout_width="match_parent"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layout_input"
+        android:layout_width="0dp"
         android:layout_height="52dp"
         android:background="@drawable/bg_ai_input"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
         android:paddingStart="20dp"
-        android:paddingEnd="5dp">
+        android:paddingEnd="5dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
         <EditText
             android:id="@+id/et_message"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
-            android:layout_weight="1"
             android:background="@null"
             android:hint="Nhập nội dung"
             android:inputType="textCapSentences"
             android:textColor="@color/white"
             android:textColorHint="#80FFFFFF"
-            android:textSize="14sp" />
+            android:textSize="14sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btn_send"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <ImageButton
             android:id="@+id/btn_send"
@@ -283,7 +349,10 @@
             android:paddingBottom="10dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_ai_send"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/white" />
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,15 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/green_header_top">
 
     <!-- Phần nội dung có thể cuộn -->
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -153,7 +160,6 @@
                 app:layout_constraintTop_toBottomOf="@id/card_welcome">
 
                 <!-- Hàng 1 -->
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -200,9 +206,9 @@
 
                     <TextView
                         android:id="@+id/chip_water"
-                        android:layout_marginEnd="6dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_ai_pill"
                         android:backgroundTint="@color/green_card_light"
                         android:clickable="true"
@@ -260,8 +266,8 @@
                         android:backgroundTint="@color/green_card_light"
                         android:clickable="true"
                         android:focusable="true"
-                        android:minWidth="110dp"
                         android:gravity="center"
+                        android:minWidth="110dp"
                         android:paddingHorizontal="18dp"
                         android:paddingVertical="10dp"
                         android:text="Tập thể dục"
@@ -286,102 +292,107 @@
             </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
-    <!-- 5. Thanh điều hướng dưới cùng (dùng sẵn icon của nhóm) -->
-    <FrameLayout
-        android:id="@+id/layout_bottom_bar"
+    <!-- 5. Thanh Bottom Navigation Bar đồng bộ theo màn main (tab AI đang chọn) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/bottomNavContainer"
         android:layout_width="match_parent"
-        android:layout_height="92dp"
-        android:layout_gravity="bottom">
+        android:layout_height="88dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
+        <!-- Thanh nền viên thuốc -->
         <LinearLayout
+            android:id="@+id/llBottomBar"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_gravity="bottom"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="12dp"
+            android:layout_height="58dp"
             android:background="@drawable/bg_bottom_bar"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="8dp">
+            android:paddingHorizontal="12dp"
+            android:weightSum="5"
+            app:layout_constraintBottom_toBottomOf="parent">
 
-            <FrameLayout
-                android:id="@+id/nav_habit"
+            <!-- Tab 1: Habit -->
+            <ImageView
+                android:id="@+id/navHabit"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
+                android:layout_height="26dp"
+                android:layout_weight="1"
+                android:contentDescription="Thói quen"
+                android:src="@drawable/ic_nav_habit"
+                app:tint="@color/text_primary" />
 
-                <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Thói quen"
-                    android:src="@drawable/ic_nav_habit" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/nav_mood"
+            <!-- Tab 2: Thống kê -->
+            <ImageView
+                android:id="@+id/nav_statistics"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
+                android:layout_height="26dp"
+                android:layout_weight="1"
+                android:contentDescription="Thống kê"
+                android:src="@drawable/ic_thongke"
+                app:tint="@color/text_primary" />
 
-                <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Tâm trạng"
-                    android:src="@drawable/ic_nav_mood" />
-            </FrameLayout>
-
-            <!-- Khoảng trống chừa cho hình capybara ở giữa -->
+            <!-- Khoảng trống ở giữa cho nút Capybara -->
             <Space
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1.1" />
+                android:layout_weight="1" />
 
+            <!-- Tab 4: AI Sparkles (Đang chọn - nền tròn xanh nhạt) -->
             <FrameLayout
-                android:id="@+id/nav_ai"
+                android:id="@+id/navAi"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="44dp"
                 android:layout_weight="1">
 
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                <View
+                    android:layout_width="55dp"
+                    android:layout_height="41dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_ai_pill"
-                    android:backgroundTint="@color/green_card_mid"
-                    android:contentDescription="AI"
-                    android:padding="6dp"
-                    android:src="@drawable/ic_nav_ai" />
+                    android:background="@drawable/bg_green_bar" />
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Capipii AI"
+                    android:src="@drawable/ic_nav_ai"
+                    app:tint="@color/text_primary" />
             </FrameLayout>
 
-            <FrameLayout
-                android:id="@+id/nav_profile"
+            <!-- Tab 5: Profile -->
+            <ImageView
+                android:id="@+id/navProfile"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Hồ sơ"
-                    android:src="@drawable/ic_nav_profile" />
-            </FrameLayout>
+                android:layout_height="26dp"
+                android:layout_weight="1"
+                android:contentDescription="Hồ sơ"
+                android:src="@drawable/ic_nav_profile"
+                app:tint="@color/text_primary" />
         </LinearLayout>
 
-        <!-- Hình capybara nhô lên ở giữa -->
-        <ImageView
-            android:id="@+id/nav_home"
-            android:layout_width="74dp"
-            android:layout_height="74dp"
-            android:layout_gravity="center_horizontal|top"
-            android:layout_marginTop="2dp"
+        <!-- Nút tròn Capybara nổi ở chính giữa -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/btnCenterCapy"
+            android:layout_width="90dp"
+            android:layout_height="104dp"
+            android:layout_marginBottom="10dp"
             android:contentDescription="Trang chủ"
-            android:scaleType="fitCenter"
-            android:src="@drawable/img_capy_center" />
-    </FrameLayout>
+            android:padding="4dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/img_capy_wave"
+            app:layout_constraintBottom_toBottomOf="@id/llBottomBar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-</FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
