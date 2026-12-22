@@ -23,7 +23,6 @@ public class MainActivity extends AppCompatActivity {
 
         NavHelper.bind(this, R.id.nav_statistics, StatisticsActivity.class, true);
         NavHelper.bind(this, R.id.navHabit, MainHabitActivity.class, true);
-        NavHelper.bind(this, R.id.cardStreakJournal, StreakActivity.class, false);
     }
 
 
