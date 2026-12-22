@@ -9,12 +9,13 @@
     android:clipToPadding="false"
     tools:context=".StreakActivity">
 
+    <!-- Đường chia nền: phía trên là gradient xanh, phía dưới là nền kem -->
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/splitLine"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        app:layout_constraintGuide_begin="270dp" />
+        app:layout_constraintGuide_begin="230dp" />
 
     <View
         android:layout_width="0dp"
@@ -46,7 +47,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
-        android:layout_marginTop="-20dp"
+        android:layout_marginTop="-22dp"
         android:layout_marginEnd="24dp"
         app:cardBackgroundColor="@color/green_panel"
         app:cardCornerRadius="20dp"
@@ -424,7 +425,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="(7 ngày)"
+                    android:text="(12 ngày)"
                     android:textColor="@color/text_muted"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -512,7 +513,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="(12 ngày)"
+                    android:text="(10 ngày)"
                     android:textColor="@color/text_muted"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -556,7 +557,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="(7 ngày)"
+                    android:text="(10 ngày)"
                     android:textColor="@color/text_muted"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -591,7 +592,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:gravity="center"
-                    android:text="Capybara Ngủ ngon"
+                    android:text="Capybara Kiên trì"
                     android:textColor="@color/green_dark"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -600,7 +601,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="(12 ngày)"
+                    android:text="(10 ngày nước)"
                     android:textColor="@color/text_muted"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -728,14 +729,14 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text=" (4 ngày)"
+                            android:text=" (30 ngày)"
                             android:textColor="@color/green_dark"
                             android:textSize="12sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="4/12"
+                            android:text="12/30"
                             android:textColor="@color/green_dark"
                             android:textSize="11sp" />
 
@@ -1095,27 +1096,25 @@
         android:id="@+id/btnBack"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginStart="8dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Quay lại"
         android:src="@drawable/ic_back"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- ===== Thanh điều hướng dưới (giống màn chính) ===== -->
     <ImageButton
         android:id="@+id/btnBell"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginEnd="8dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Thông báo"
         android:src="@drawable/ic_bell"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- ===== Thanh điều hướng dưới (giống màn chính) ===== -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/bottomNavContainer"
         android:layout_width="match_parent"

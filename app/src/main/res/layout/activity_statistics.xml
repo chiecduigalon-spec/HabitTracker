@@ -535,7 +535,7 @@
                     app:tint="@color/text_primary" />
             </FrameLayout>
 
-            <!-- Tab 2: Thống kê (Đang chọn ) -->
+            <!-- Tab 2: Thống kê (Đang chọn - nền tròn xanh nhạt) -->
             <FrameLayout
                 android:id="@+id/nav_statistics"
                 android:layout_width="0dp"
