@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_header_gradient"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- 1. Thanh tiêu đề -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_ai_circle_dark"
+            android:contentDescription="Quay lại"
+            android:paddingStart="14dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:src="@drawable/ic_ai_back"
+            app:tint="@color/white" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Capipii AI"
+            android:textColor="@color/text_primary"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btn_history"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_ai_circle_dark"
+            android:contentDescription="Lịch sử chat"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_ai_history"
+            app:tint="@color/white" />
+    </LinearLayout>
+
+    <!-- 2. Hộp lưu ý giới hạn AI -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_ai_disclaimer"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="Thông tin giới hạn"
+            android:src="@drawable/ic_ai_warning"
+            app:tint="@color/text_primary" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="AI chỉ gợi ý tự chăm sóc, không chẩn đoán hay điều trị"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- 3. Vùng hội thoại có thể cuộn -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="14dp"
+            android:paddingBottom="16dp">
+
+            <!-- 3.1. Tin nhắn người dùng (căn phải) -->
+            <TextView
+                android:id="@+id/tv_user_msg_medical"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginStart="48dp"
+                android:background="@drawable/bg_ai_msg_user"
+                android:lineSpacingExtra="2dp"
+                android:maxWidth="260dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                android:text="Mình bị mất ngủ kèm đau đầu kéo dài 2 tuần nay rồi, mình nên uống thuốc gì cho đỡ?"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+
+            <!-- 3.2. Thẻ cảnh báo giới hạn tư vấn y tế (căn trái) -->
+            <LinearLayout
+                android:id="@+id/card_medical_warning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginEnd="56dp"
+                android:background="@drawable/bg_ai_medical_warning"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- Hàng tiêu đề cảnh báo -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="8dp"
+                        android:contentDescription="Cảnh báo giới hạn y tế"
+                        android:src="@drawable/ic_ai_warning"
+                        app:tint="#F2C94C" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Giới hạn tư vấn y tế"
+                        android:textColor="#F2C94C"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Đoạn 1 -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Capipii AI chỉ hỗ trợ gợi ý thói quen sinh hoạt lành mạnh, không có chức năng chẩn đoán nguyên nhân, kê đơn thuốc hay thay thế tư vấn y khoa."
+                    android:textColor="@color/white"
+                    android:textSize="13.5sp" />
+
+                <!-- Đoạn 2 -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Với tình trạng mất ngủ kèm đau đầu kéo dài 2 tuần, bạn nên đến cơ sở y tế hoặc gặp bác sĩ chuyên khoa để được thăm khám trực tiếp."
+                    android:textColor="@color/white"
+                    android:textSize="13.5sp" />
+
+                <!-- Đường kẻ mảnh phía dưới trong thẻ -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="#40FFFFFF" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 4. Thanh nhập tin nhắn dưới cùng -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@drawable/bg_ai_input"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="5dp">
+
+        <EditText
+            android:id="@+id/et_message"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="Nhập nội dung"
+            android:inputType="textCapSentences"
+            android:textColor="@color/white"
+            android:textColorHint="#80FFFFFF"
+            android:textSize="14sp" />
+
+        <ImageButton
+            android:id="@+id/btn_send"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_ai_send_circle"
+            android:contentDescription="Gửi tin nhắn"
+            android:paddingStart="11dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_ai_send"
+            app:tint="@color/white" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -11,16 +11,40 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.HabitTracker">
+
         <activity
-            android:name=".MainActivity"
+            android:name=".ModauActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity android:name=".SansangActivity" android:exported="false" />
+        <activity android:name=".NhipdoActivity" android:exported="false" />
+        <activity android:name=".MuctieuActivity" android:exported="false" />
+        <activity android:name=".DangnhapActivity" android:exported="false" />
+        <activity android:name=".DangkiActivity" android:exported="false" />
+
+        <activity android:name=".MainActivity" android:exported="false" />
+
+        <activity
+            android:name=".MainHabitActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".StreakActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".CongratulationActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".StatisticsActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
