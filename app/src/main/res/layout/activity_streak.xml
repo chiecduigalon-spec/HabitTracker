@@ -33,7 +33,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="Day 12"
+        android:text="Day 0"
         android:textColor="@color/green_dark"
         android:textSize="68sp"
         android:textStyle="bold"
@@ -383,228 +383,11 @@
         app:layout_constraintTop_toBottomOf="@id/tvBadgeTitle">
 
         <LinearLayout
+            android:id="@+id/llBadges"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minHeight="116dp"
             android:orientation="horizontal">
-            <LinearLayout
-                android:layout_width="86dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="78dp"
-                    android:layout_height="78dp"
-                    app:cardBackgroundColor="#F3F6E2"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/green_card_stroke"
-                    app:strokeWidth="1dp">
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:padding="6dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/huy_hieu_3" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:text="Khởi đầu suôn sẻ"
-                    android:textColor="@color/green_dark"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="(12 ngày)"
-                    android:textColor="@color/text_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="86dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="78dp"
-                    android:layout_height="78dp"
-                    app:cardBackgroundColor="#F3F6E2"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/green_card_stroke"
-                    app:strokeWidth="1dp">
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:padding="6dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/huy_hieu_4" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:text="Capybara Thủy"
-                    android:textColor="@color/green_dark"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="(10 ngày)"
-                    android:textColor="@color/text_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="86dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="78dp"
-                    android:layout_height="78dp"
-                    app:cardBackgroundColor="#F3F6E2"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/green_card_stroke"
-                    app:strokeWidth="1dp">
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:padding="6dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/huy_hieu_2" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:text="Capybara Vận động"
-                    android:textColor="@color/green_dark"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="(10 ngày)"
-                    android:textColor="@color/text_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="86dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="78dp"
-                    android:layout_height="78dp"
-                    app:cardBackgroundColor="#F3F6E2"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/green_card_stroke"
-                    app:strokeWidth="1dp">
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:padding="6dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/huy_hieu_5" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:text="Capybara Chăm chỉ"
-                    android:textColor="@color/green_dark"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="(10 ngày)"
-                    android:textColor="@color/text_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="86dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="78dp"
-                    android:layout_height="78dp"
-                    app:cardBackgroundColor="#F3F6E2"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/green_card_stroke"
-                    app:strokeWidth="1dp">
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:padding="6dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/huy_hieu_1" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:text="Capybara Kiên trì"
-                    android:textColor="@color/green_dark"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="(10 ngày nước)"
-                    android:textColor="@color/text_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
         </LinearLayout>
     </HorizontalScrollView>
 
@@ -629,6 +412,126 @@
             android:paddingTop="4dp"
             android:paddingBottom="16dp">
 
+            <!-- Thẻ Streak + nút check-in hôm nay -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="@color/green_card"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/green_card_stroke"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:weightSum="3">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvStreakCurrent"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0"
+                                android:textColor="@color/green_dark"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Streak hiện tại"
+                                android:textColor="@color/text_muted"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvStreakBest"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0"
+                                android:textColor="@color/green_dark"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Tốt nhất"
+                                android:textColor="@color/text_muted"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvTodayProgress"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Chưa"
+                                android:textColor="@color/green_dark"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Hôm nay"
+                                android:textColor="@color/text_muted"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvStreakNote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_horizontal"
+                        android:textColor="@color/text_muted"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/btnCheckIn"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="Check-in hôm nay"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -652,6 +555,7 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tvChalName1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Chiến thần kỉ lục"
@@ -668,6 +572,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvChalCount1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="12/30"
@@ -675,6 +580,7 @@
                             android:textSize="11sp" />
 
                         <ImageView
+                            android:id="@+id/imgChalLock1"
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:layout_marginStart="4dp"
@@ -683,6 +589,7 @@
                     </LinearLayout>
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/pbChal1"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -718,6 +625,7 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tvChalName2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Chiến thần ăn uống"
@@ -734,6 +642,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvChalCount2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="12/30"
@@ -741,6 +650,7 @@
                             android:textSize="11sp" />
 
                         <ImageView
+                            android:id="@+id/imgChalLock2"
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:layout_marginStart="4dp"
@@ -749,6 +659,7 @@
                     </LinearLayout>
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/pbChal2"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -784,6 +695,7 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tvChalName3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Kỉ lục đọc sách"
@@ -800,6 +712,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvChalCount3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="12/30"
@@ -807,6 +720,7 @@
                             android:textSize="11sp" />
 
                         <ImageView
+                            android:id="@+id/imgChalLock3"
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:layout_marginStart="4dp"
@@ -815,6 +729,7 @@
                     </LinearLayout>
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/pbChal3"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -850,6 +765,7 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tvChalName4"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Chiến thần ngủ sớm"
@@ -866,6 +782,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvChalCount4"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="8/30"
@@ -873,6 +790,7 @@
                             android:textSize="11sp" />
 
                         <ImageView
+                            android:id="@+id/imgChalLock4"
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:layout_marginStart="4dp"
@@ -881,6 +799,7 @@
                     </LinearLayout>
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/pbChal4"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -916,6 +835,7 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tvChalName5"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Kỉ lục đi bộ"
@@ -932,6 +852,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvChalCount5"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="20/30"
@@ -939,6 +860,7 @@
                             android:textSize="11sp" />
 
                         <ImageView
+                            android:id="@+id/imgChalLock5"
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:layout_marginStart="4dp"
@@ -947,6 +869,7 @@
                     </LinearLayout>
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/pbChal5"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -982,6 +905,7 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tvChalName6"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Thiền tĩnh tâm"
@@ -998,6 +922,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvChalCount6"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="5/30"
@@ -1005,6 +930,7 @@
                             android:textSize="11sp" />
 
                         <ImageView
+                            android:id="@+id/imgChalLock6"
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:layout_marginStart="4dp"
@@ -1013,6 +939,7 @@
                     </LinearLayout>
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/pbChal6"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -1047,6 +974,7 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tvChalName7"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Chiến thần tập luyện"
@@ -1063,6 +991,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvChalCount7"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="15/30"
@@ -1070,6 +999,7 @@
                             android:textSize="11sp" />
 
                         <ImageView
+                            android:id="@+id/imgChalLock7"
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:layout_marginStart="4dp"
@@ -1078,6 +1008,7 @@
                     </LinearLayout>
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/pbChal7"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
