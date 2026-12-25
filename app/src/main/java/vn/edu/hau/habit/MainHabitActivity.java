@@ -311,6 +311,10 @@ public class MainHabitActivity extends AppCompatActivity {
     private void setCheckedSafe(CheckBox cb, boolean checked) {
         if (cb != null) cb.setChecked(checked);
     }
+    private void markHabit(String key, CheckBox cb, boolean checked) {
+        setCheckedSafe(cb, checked);
+        StreakStore.get(this).setChallengeDay(key, StreakStore.today(), checked);
+    }
 
     private void setupMoodListeners() {
         bindMood(R.id.moodVerySad, "Rất buồn");
