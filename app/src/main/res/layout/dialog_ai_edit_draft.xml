@@ -1,53 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dialog_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:paddingHorizontal="14dp"
-    android:paddingVertical="10dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="0dp"
     tools:background="#80283D16">
 
-    <!-- Bọc ScrollView để vẫn cuộn được trên các máy màn hình rất nhỏ -->
-    <ScrollView
-        android:layout_width="match_parent"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_dialog"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:scrollbars="none">
+        android:scrollbars="none"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/layout_dialog_sheet"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_ai_dialog_sheet"
-            android:orientation="vertical"
             android:paddingHorizontal="16dp"
             android:paddingTop="8dp"
             android:paddingBottom="14dp">
 
             <!-- Thanh kéo nhỏ ở đỉnh thẻ -->
             <View
+                android:id="@+id/view_drag_handle"
                 android:layout_width="36dp"
                 android:layout_height="3dp"
-                android:layout_gravity="center_horizontal"
                 android:background="@drawable/bg_ai_pill"
-                android:backgroundTint="#CFD4C8" />
+                android:backgroundTint="#CFD4C8"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <!-- 1. Tiêu đề + nút đóng X -->
-            <LinearLayout
-                android:layout_width="match_parent"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/layout_dialog_header"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/view_drag_handle">
 
                 <TextView
+                    android:id="@+id/tv_dialog_title"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="Chỉnh sửa bản nháp"
                     android:textColor="@color/green_dark"
                     android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/btn_close_draft"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <ImageButton
                     android:id="@+id/btn_close_draft"
@@ -58,31 +71,39 @@
                     android:padding="7dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_ai_close"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
                     app:tint="@color/text_primary" />
-            </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- 2. Danh mục -->
             <TextView
+                android:id="@+id/tv_label_category"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Danh mục"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layout_dialog_header" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/layout_categories"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:orientation="horizontal">
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tv_label_category">
 
                 <TextView
                     android:id="@+id/chip_cat_sleep"
                     android:layout_width="0dp"
                     android:layout_height="30dp"
                     android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
                     android:background="@drawable/bg_ai_chip_selected"
                     android:clickable="true"
                     android:focusable="true"
@@ -91,14 +112,18 @@
                     android:text="Đi ngủ"
                     android:textColor="@color/green_dark"
                     android:textSize="11.5sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/chip_cat_water"
+                    app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/chip_cat_water"
                     android:layout_width="0dp"
                     android:layout_height="30dp"
                     android:layout_marginEnd="6dp"
-                    android:layout_weight="1.3"
                     android:background="@drawable/bg_ai_chip_unselected"
                     android:clickable="true"
                     android:focusable="true"
@@ -106,14 +131,18 @@
                     android:maxLines="1"
                     android:text="Uống nước"
                     android:textColor="@color/text_primary"
-                    android:textSize="11.5sp" />
+                    android:textSize="11.5sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/chip_cat_read"
+                    app:layout_constraintHorizontal_weight="1.3"
+                    app:layout_constraintStart_toEndOf="@id/chip_cat_sleep"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/chip_cat_read"
                     android:layout_width="0dp"
                     android:layout_height="30dp"
                     android:layout_marginEnd="6dp"
-                    android:layout_weight="1.15"
                     android:background="@drawable/bg_ai_chip_unselected"
                     android:clickable="true"
                     android:focusable="true"
@@ -121,13 +150,17 @@
                     android:maxLines="1"
                     android:text="Đọc sách"
                     android:textColor="@color/text_primary"
-                    android:textSize="11.5sp" />
+                    android:textSize="11.5sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/chip_cat_walk"
+                    app:layout_constraintHorizontal_weight="1.15"
+                    app:layout_constraintStart_toEndOf="@id/chip_cat_water"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/chip_cat_walk"
                     android:layout_width="0dp"
                     android:layout_height="30dp"
-                    android:layout_weight="0.95"
                     android:background="@drawable/bg_ai_chip_unselected"
                     android:clickable="true"
                     android:focusable="true"
@@ -135,36 +168,41 @@
                     android:maxLines="1"
                     android:text="Đi bộ"
                     android:textColor="@color/text_primary"
-                    android:textSize="11.5sp" />
-            </LinearLayout>
+                    android:textSize="11.5sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_weight="0.95"
+                    app:layout_constraintStart_toEndOf="@id/chip_cat_read"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- 3. Tên thói quen * -->
-            <LinearLayout
+            <TextView
+                android:id="@+id/tv_label_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:orientation="horizontal">
+                android:text="Tên thói quen"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layout_categories" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Tên thói quen"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text=" *"
-                    android:textColor="#D32F2F"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/tv_label_name_required"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=" *"
+                android:textColor="#D32F2F"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:layout_constraintBaseline_toBaselineOf="@id/tv_label_name"
+                app:layout_constraintStart_toEndOf="@id/tv_label_name" />
 
             <EditText
                 android:id="@+id/et_draft_name"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="38dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/bg_ai_edit_field"
@@ -175,21 +213,27 @@
                 android:paddingVertical="0dp"
                 android:text="Đi ngủ trước 23h30"
                 android:textColor="@color/text_primary"
-                android:textSize="13sp" />
+                android:textSize="13sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tv_label_name" />
 
             <!-- 4. Mô tả ngắn -->
             <TextView
+                android:id="@+id/tv_label_desc"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Mô tả ngắn"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/et_draft_name" />
 
             <EditText
                 android:id="@+id/et_draft_desc"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="38dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/bg_ai_edit_field"
@@ -201,31 +245,39 @@
                 android:paddingVertical="0dp"
                 android:textColor="@color/text_primary"
                 android:textColorHint="#9AA093"
-                android:textSize="12.5sp" />
+                android:textSize="12.5sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tv_label_desc" />
 
             <!-- 5. Mục tiêu thực hiện -->
             <TextView
+                android:id="@+id/tv_label_goal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Mục tiêu thực hiện"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/et_draft_desc" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/layout_goal_segment"
+                android:layout_width="0dp"
                 android:layout_height="34dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/bg_ai_segment_container"
-                android:orientation="horizontal"
-                android:padding="3dp">
+                android:padding="3dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tv_label_goal">
 
                 <TextView
                     android:id="@+id/tab_goal_done"
                     android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
+                    android:layout_height="0dp"
                     android:background="@drawable/bg_ai_segment_active"
                     android:clickable="true"
                     android:focusable="true"
@@ -234,58 +286,76 @@
                     android:text="Hoàn thành"
                     android:textColor="@color/green_dark"
                     android:textSize="11.5sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/tab_goal_quantity"
+                    app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/tab_goal_quantity"
                     android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
+                    android:layout_height="0dp"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
                     android:maxLines="1"
                     android:text="Số lượng"
                     android:textColor="@color/text_primary"
-                    android:textSize="11.5sp" />
+                    android:textSize="11.5sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/tab_goal_duration"
+                    app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintStart_toEndOf="@id/tab_goal_done"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/tab_goal_duration"
                     android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
+                    android:layout_height="0dp"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
                     android:maxLines="1"
                     android:text="Thời lượng"
                     android:textColor="@color/text_primary"
-                    android:textSize="11.5sp" />
-            </LinearLayout>
+                    android:textSize="11.5sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintStart_toEndOf="@id/tab_goal_quantity"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- 6. Lịch lặp và ngày bắt đầu -->
             <TextView
+                android:id="@+id/tv_label_repeat"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Lịch lặp và ngày bắt đầu"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layout_goal_segment" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/layout_repeat_segment"
+                android:layout_width="0dp"
                 android:layout_height="34dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/bg_ai_segment_container"
-                android:orientation="horizontal"
-                android:padding="3dp">
+                android:padding="3dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tv_label_repeat">
 
                 <TextView
                     android:id="@+id/tab_repeat_daily"
                     android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
+                    android:layout_height="0dp"
                     android:background="@drawable/bg_ai_segment_active"
                     android:clickable="true"
                     android:focusable="true"
@@ -294,242 +364,258 @@
                     android:text="Hằng ngày"
                     android:textColor="@color/green_dark"
                     android:textSize="11.5sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/tab_repeat_weekly"
+                    app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/tab_repeat_weekly"
                     android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1.35"
+                    android:layout_height="0dp"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
                     android:maxLines="1"
                     android:text="Chọn ngày trong tuần"
                     android:textColor="@color/text_primary"
-                    android:textSize="11.5sp" />
-            </LinearLayout>
+                    android:textSize="11.5sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_weight="1.35"
+                    app:layout_constraintStart_toEndOf="@id/tab_repeat_daily"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- Hàng 7 ngày trong tuần dàn đều -->
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/layout_weekdays"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
                 android:layout_marginTop="6dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layout_repeat_segment">
 
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
+                <TextView
+                    android:id="@+id/day_t2"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_ai_day_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="T2"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/day_t3"
+                    app:layout_constraintHorizontal_chainStyle="spread_inside"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                    <TextView
-                        android:id="@+id/day_t2"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center"
-                        android:background="@drawable/bg_ai_day_chip"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:text="T2"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
+                <TextView
+                    android:id="@+id/day_t3"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_ai_day_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="T3"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/day_t4"
+                    app:layout_constraintStart_toEndOf="@id/day_t2"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
+                <TextView
+                    android:id="@+id/day_t4"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_ai_day_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="T4"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/day_t5"
+                    app:layout_constraintStart_toEndOf="@id/day_t3"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                    <TextView
-                        android:id="@+id/day_t3"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center"
-                        android:background="@drawable/bg_ai_day_chip"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:text="T3"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
+                <TextView
+                    android:id="@+id/day_t5"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_ai_day_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="T5"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/day_t6"
+                    app:layout_constraintStart_toEndOf="@id/day_t4"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
+                <TextView
+                    android:id="@+id/day_t6"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_ai_day_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="T6"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/day_t7"
+                    app:layout_constraintStart_toEndOf="@id/day_t5"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                    <TextView
-                        android:id="@+id/day_t4"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center"
-                        android:background="@drawable/bg_ai_day_chip"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:text="T4"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
+                <TextView
+                    android:id="@+id/day_t7"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_ai_day_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="T7"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/day_cn"
+                    app:layout_constraintStart_toEndOf="@id/day_t6"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
-
-                    <TextView
-                        android:id="@+id/day_t5"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center"
-                        android:background="@drawable/bg_ai_day_chip"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:text="T5"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
-
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
-
-                    <TextView
-                        android:id="@+id/day_t6"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center"
-                        android:background="@drawable/bg_ai_day_chip"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:text="T6"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
-
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
-
-                    <TextView
-                        android:id="@+id/day_t7"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center"
-                        android:background="@drawable/bg_ai_day_chip"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:text="T7"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
-
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
-
-                    <TextView
-                        android:id="@+id/day_cn"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center"
-                        android:background="@drawable/bg_ai_day_chip"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:text="CN"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
-            </LinearLayout>
+                <TextView
+                    android:id="@+id/day_cn"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_ai_day_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="CN"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/day_t7"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- Ô chọn ngày bắt đầu -->
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/layout_start_date"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="36dp"
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_ai_edit_field"
                 android:clickable="true"
                 android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="12dp">
+                android:paddingHorizontal="12dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layout_weekdays">
 
                 <TextView
+                    android:id="@+id/tv_start_date_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="10dp"
                     android:text="Bắt đầu"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="12sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/tv_start_date"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
                     android:text="Hôm nay"
                     android:textColor="@color/text_primary"
-                    android:textSize="12.5sp" />
+                    android:textSize="12.5sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/iv_start_date_icon"
+                    app:layout_constraintStart_toEndOf="@id/tv_start_date_label"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <ImageView
+                    android:id="@+id/iv_start_date_icon"
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:contentDescription="Chọn ngày bắt đầu"
                     android:src="@drawable/ic_ai_calendar"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
                     app:tint="@color/green_olive" />
-            </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- 7. Khung Nhắc nhở thông báo -->
-            <LinearLayout
-                android:layout_width="match_parent"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/layout_reminder_box"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_ai_reminder_box"
-                android:orientation="vertical"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="8dp">
+                android:paddingVertical="8dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layout_start_date">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/layout_reminder_header"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
 
                     <ImageView
+                        android:id="@+id/iv_reminder_icon"
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:contentDescription="Nhắc nhở"
                         android:src="@drawable/ic_ai_bell"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
                         app:tint="@color/green_olive" />
 
                     <TextView
+                        android:id="@+id/tv_reminder_label"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:layout_weight="1"
                         android:text="Nhắc nhở thông báo"
                         android:textColor="@color/text_primary"
                         android:textSize="12.5sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/switch_reminder"
+                        app:layout_constraintStart_toEndOf="@id/iv_reminder_icon"
+                        app:layout_constraintTop_toTopOf="parent" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/switch_reminder"
@@ -540,62 +626,81 @@
                         android:minHeight="0dp"
                         android:scaleX="0.85"
                         android:scaleY="0.85"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
                         app:thumbTint="@color/white"
                         app:trackTint="@color/green_dark" />
-                </LinearLayout>
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <!-- Ô chọn giờ nhắc -->
-                <LinearLayout
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/layout_reminder_time"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="34dp"
                     android:layout_marginTop="6dp"
                     android:background="@drawable/bg_ai_edit_field"
                     android:clickable="true"
                     android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="12dp">
+                    android:paddingHorizontal="12dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/layout_reminder_header">
 
                     <TextView
+                        android:id="@+id/tv_reminder_time_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
                         android:text="Giờ nhắc"
                         android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
                         android:id="@+id/tv_reminder_time"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
+                        android:layout_marginStart="10dp"
                         android:text="23:00"
                         android:textColor="@color/text_primary"
-                        android:textSize="12.5sp" />
+                        android:textSize="12.5sp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/iv_reminder_clock"
+                        app:layout_constraintStart_toEndOf="@id/tv_reminder_time_label"
+                        app:layout_constraintTop_toTopOf="parent" />
 
                     <ImageView
+                        android:id="@+id/iv_reminder_clock"
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         android:contentDescription="Chọn giờ nhắc"
                         android:src="@drawable/ic_ai_clock"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
                         app:tint="@color/green_olive" />
-                </LinearLayout>
-            </LinearLayout>
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- 8. Hàng nút Hủy và Xác nhận tạo -->
-            <LinearLayout
-                android:layout_width="match_parent"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/layout_dialog_actions"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:orientation="horizontal">
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layout_reminder_box">
 
                 <TextView
                     android:id="@+id/btn_cancel_draft"
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_marginEnd="10dp"
-                    android:layout_weight="1"
                     android:background="@drawable/bg_ai_edit_field"
                     android:clickable="true"
                     android:focusable="true"
@@ -603,37 +708,56 @@
                     android:text="Hủy"
                     android:textColor="@color/green_dark"
                     android:textSize="13.5sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/btn_confirm_draft"
+                    app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                <LinearLayout
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/btn_confirm_draft"
                     android:layout_width="0dp"
                     android:layout_height="40dp"
-                    android:layout_weight="1.5"
                     android:background="@drawable/bg_ai_history_item"
                     android:clickable="true"
                     android:focusable="true"
-                    android:gravity="center"
-                    android:orientation="horizontal">
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_weight="1.5"
+                    app:layout_constraintStart_toEndOf="@id/btn_cancel_draft"
+                    app:layout_constraintTop_toTopOf="parent">
 
                     <ImageView
+                        android:id="@+id/iv_confirm_check"
                         android:layout_width="16dp"
                         android:layout_height="16dp"
-                        android:layout_marginEnd="6dp"
                         android:contentDescription="Xác nhận"
                         android:src="@drawable/ic_ai_check"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/tv_confirm_text"
+                        app:layout_constraintHorizontal_chainStyle="packed"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
                         app:tint="@color/white" />
 
                     <TextView
+                        android:id="@+id/tv_confirm_text"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
                         android:text="Xác nhận tạo"
                         android:textColor="@color/white"
                         android:textSize="13.5sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
+                        android:textStyle="bold"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/iv_confirm_check"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-        </LinearLayout>
-    </ScrollView>
-</FrameLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

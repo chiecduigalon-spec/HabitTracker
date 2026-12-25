@@ -329,19 +329,15 @@
                     android:src="@drawable/ic_nav_habit" />
             </FrameLayout>
 
-            <FrameLayout
+            <!-- Tab 2: Thống kê -->
+            <ImageView
                 android:id="@+id/nav_statistics"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="thống kê"
-                    android:src="@drawable/ic_thongke" />
-            </FrameLayout>
+                android:layout_height="26dp"
+                android:layout_weight="1"
+                android:contentDescription="Thống kê"
+                android:src="@drawable/ic_thongke"
+                app:tint="@color/text_primary" />
 
             <Space
                 android:layout_width="0dp"
@@ -354,15 +350,19 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1">
 
+                <View
+                    android:layout_width="55dp"
+                    android:layout_height="41dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_green_bar" />
+
                 <ImageView
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_ai_pill"
-                    android:backgroundTint="@color/green_card_mid"
-                    android:contentDescription="AI"
-                    android:padding="6dp"
-                    android:src="@drawable/ic_ai_bot" />
+                    android:contentDescription="Capipii AI"
+                    android:src="@drawable/ic_nav_ai"
+                    app:tint="@color/text_primary" />
             </FrameLayout>
 
             <FrameLayout
@@ -380,16 +380,19 @@
             </FrameLayout>
         </LinearLayout>
 
+        <!-- Nút tròn Capybara nổi ở chính giữa -->
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/btnCenterCapy"
-            android:layout_width="89dp"
+            android:layout_width="90dp"
             android:layout_height="104dp"
-            android:layout_marginStart="160dp"
-            android:layout_marginBottom="100dp"
+            android:layout_marginBottom="10dp"
+            android:contentDescription="Trang chủ"
             android:padding="4dp"
             android:scaleType="centerCrop"
             android:src="@drawable/img_capy_wave"
-            />
-    </FrameLayout>
+            app:layout_constraintBottom_toBottomOf="@id/llBottomBar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
 </FrameLayout>
