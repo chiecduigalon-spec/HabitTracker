@@ -2,357 +2,530 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_cream">
+    android:background="@drawable/bg_header_gradient">
 
-    <!-- Nền gradient phía trên -->
-    <View
-        android:id="@+id/viewHeaderBg"
-        android:layout_width="match_parent"
-        android:layout_height="360dp"
-        android:background="@drawable/bg_header_gradient"
+    <ImageView
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        android:alpha="0.35"
+        android:src="@drawable/bg_wave_top_right"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- ScrollView chứa toàn bộ nội dung chính -->
+    <ImageView
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        android:alpha="0.35"
+        android:src="@drawable/bg_wave_bottom_left"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- 5. Thanh Bottom Navigation Bar bo tròn + Nút Capybara nhô lên ở giữa -->
     <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
+        android:id="@+id/scrollView"
+        android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingBottom="100dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.0"
-        tools:layout_editor_absoluteX="0dp">
+        android:fillViewport="true"
+        android:paddingBottom="16dp"
+        app:layout_constraintBottom_toTopOf="@id/bottomNavContainer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="16dp">
+            android:paddingHorizontal="20dp">
 
-            <!-- 1. Icon chuông thông báo -->
-            <ImageView
-                android:id="@+id/ivNotification"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="end"
-                android:src="@drawable/ic_notification"
-                app:tint="@color/text_primary" />
-
-            <!-- Lời chào -->
+            <!-- 1. Banner Streak trên cùng -->
             <TextView
+                android:id="@+id/tvTopBanner"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Good Morning Girl"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="How's it going today?"
-                android:textColor="@color/text_primary"
-                android:textSize="22sp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_pill_white"
+                android:elevation="2dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="6dp"
+                android:text="✨ Chuỗi 365 ngày • Bạn đang làm rất tốt! ✨"
+                android:textColor="@color/text_dark"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <!-- 2. Khu vực Vòng tròn Streak 365 days & Capybara ngồi sen -->
+            <!-- 2. Lời chào & Nút thông báo -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="170dp"
-                android:layout_marginTop="12dp">
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
 
-                <!-- Vòng tròn Streak bên trái -->
-                <RelativeLayout
-                    android:id="@+id/rlStreakCircle"
-                    android:layout_width="155dp"
-                    android:layout_height="155dp"
+                <LinearLayout
+                    android:id="@+id/layoutGreeting"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/btnNotification"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Chào buổi sáng, Cô gái"
+                        android:textColor="@color/text_muted"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Hôm nay của bạn thế nào?"
+                        android:textColor="@color/text_dark"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnNotification"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@android:drawable/ic_popup_reminder"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:tint="@color/text_dark" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <!-- 3. Vòng tròn 365 ngày & Capybara -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_constraintDimensionRatio="1:1"
+                android:layout_marginTop="20dp">
+
+                <FrameLayout
+                    android:id="@+id/layoutProgress"
+                    android:layout_width="160dp"
+                    android:layout_height="160dp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
 
-                    <!-- ProgressBar vòng cung (dùng CircularProgressIndicator của Material) -->
                     <com.google.android.material.progressindicator.CircularProgressIndicator
                         android:id="@+id/progressStreak"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:layout_centerInParent="true"
+                        android:layout_gravity="center"
                         android:progress="14"
-                        app:indicatorColor="@color/orange_accent"
-                        app:indicatorSize="150dp"
-                        app:trackColor="@color/green_olive"
+                        app:indicatorColor="@color/accent_orange"
+                        app:indicatorSize="145dp"
+                        app:trackColor="@color/medium_green"
                         app:trackCornerRadius="8dp"
-                        app:trackThickness="12dp" />
+                        app:trackThickness="14dp" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_centerInParent="true"
+                        android:layout_gravity="center"
                         android:gravity="center"
                         android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/tvStreakDays"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="365"
-                            android:textColor="@color/text_primary"
-                            android:textSize="32sp"
+                            android:textColor="@color/text_dark"
+                            android:textSize="34sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="-4dp"
-                            android:text="days"
-                            android:textColor="@color/text_secondary"
+                            android:text="ngày"
+                            android:textColor="@color/text_muted"
                             android:textSize="13sp" />
-                    </LinearLayout>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentBottom="true"
-                        android:layout_centerHorizontal="true"
-                        android:gravity="center"
-                        android:text="STREAKS\n14%"
-                        android:textColor="@color/text_primary"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="center"
+                            android:text="CHUỖI\n14%"
+                            android:textColor="@color/text_dark"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </FrameLayout>
 
                 <!-- Hình Capybara ngồi đài sen bên phải -->
                 <ImageView
                     android:id="@+id/ivCapyLotus"
-                    android:layout_width="155dp"
-                    android:layout_height="155dp"
+                    android:layout_width="200dp"
+                    android:layout_height="200dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/img_capy_lotus"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
+
+                <!-- Đốm trắng bling bling xung quanh -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="✦"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    app:layout_constraintEnd_toStartOf="@id/ivCapyLotus"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:text="✦"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <!-- 3. Thanh lịch 7 ngày trong tuần (Mon -> Sun) -->
-            <LinearLayout
+            <!-- 4. Panel Lịch Tuần -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="horizontal"
-                android:weightSum="7">
-
-                <!-- Ngày Mon (Active) -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="76dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_day_active"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingTop="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Mon"
-                        android:textColor="@color/white"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="30.11"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:layout_marginTop="4dp"
-                        android:src="@drawable/img_capy_mini" />
-                </LinearLayout>
-
-                <!-- Ngày Tue -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="76dp"
-                    android:layout_marginHorizontal="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_day_normal"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingTop="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Tus"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="2"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- Các ngày Wed, Thu, Fri, Sat, Sun bạn nhân bản tương tự Tue -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="76dp"
-                    android:layout_marginHorizontal="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_day_normal"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingTop="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Wen"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="3"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                android:layout_marginTop="20dp"
+                app:cardBackgroundColor="@color/panel_white"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#4D708D4A"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="76dp"
-                    android:layout_marginHorizontal="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_day_normal"
-                    android:gravity="center_horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:paddingTop="8dp">
+                    android:padding="14dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Thus"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="4"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
+                        android:text="📅 LỊCH TUẦN ✨"
+                        android:textColor="@color/text_dark"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutWeeklyDays"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal"
+                        android:weightSum="7">
+
+                        <!-- T2 (Active) -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="3dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_day_active"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="6dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="T2"
+                                android:textColor="@color/panel_white"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="30.11"
+                                android:textColor="@color/panel_white"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+
+                            <!-- Vòng tròn 30dp -->
+                            <FrameLayout
+                                android:layout_width="30dp"
+                                android:layout_height="30dp"
+                                android:layout_marginTop="6dp"
+                                android:background="@drawable/bg_circle_mood"
+                                android:padding="2dp">
+
+                                <ImageView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:scaleType="centerInside"
+                                    android:src="@drawable/img_capy_mini" />
+                            </FrameLayout>
+                        </LinearLayout>
+
+                        <!-- T3 -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_day_normal"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="T3"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="2"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_marginTop="5dp"
+                                android:background="@drawable/bg_circle_mood"
+                                android:gravity="center"
+                                android:text="✓"
+                                android:textColor="@color/medium_green"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- T4 -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_day_normal"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="T4"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="3"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_marginTop="5dp"
+                                android:background="@drawable/bg_circle_mood"
+                                android:gravity="center"
+                                android:text="✓"
+                                android:textColor="@color/medium_green"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- T5 -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_day_normal"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="T5"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="4"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_marginTop="5dp"
+                                android:background="@drawable/bg_circle_mood"
+                                android:gravity="center"
+                                android:text="✓"
+                                android:textColor="@color/medium_green"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- T6 -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_day_normal"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="T6"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="5"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_marginTop="5dp"
+                                android:background="@drawable/bg_circle_mood"
+                                android:gravity="center"
+                                android:text="✓"
+                                android:textColor="@color/medium_green"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- T7 -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_day_normal"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="T7"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="6"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_marginTop="5dp"
+                                android:background="@drawable/bg_circle_mood"
+                                android:gravity="center"
+                                android:text="✓"
+                                android:textColor="@color/medium_green"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- CN -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="3dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_day_normal"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="CN"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="7"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_marginTop="5dp"
+                                android:background="@drawable/bg_circle_mood"
+                                android:gravity="center"
+                                android:text="✓"
+                                android:textColor="@color/medium_green"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="76dp"
-                    android:layout_marginHorizontal="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_day_normal"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingTop="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Fri"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="5"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="76dp"
-                    android:layout_marginHorizontal="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_day_normal"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingTop="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Sat"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="6"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="76dp"
-                    android:layout_marginStart="4dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_day_normal"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingTop="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Sun"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="7"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- 4. Lưới Bento Cards (Cột trái HABIT, Cột phải STREAKS & Card xanh) -->
+            <!-- 5. Khu vực nội dung chính (Thói quen - Chuỗi - Nhật ký) -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="230dp"
-                android:layout_marginTop="18dp"
+                android:layout_height="265dp"
+                android:layout_marginTop="16dp"
                 android:orientation="horizontal"
                 android:weightSum="2">
 
-                <!-- Cột trái: Card HABIT -->
+                <!-- Cột trái: Card THÓI QUEN -->
                 <RelativeLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="6dp"
                     android:layout_weight="0.92"
                     android:background="@drawable/bg_card_habit"
                     android:padding="14dp">
@@ -361,9 +534,9 @@
                         android:id="@+id/tvHabitTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="HABIT"
+                        android:text="THÓI QUEN"
                         android:textColor="@color/text_primary"
-                        android:textSize="18sp"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -371,7 +544,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_below="@id/tvHabitTitle"
-                        android:text="Make your a day!"
+                        android:text="Tạo nên ngày mới!"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
 
@@ -388,7 +561,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_below="@id/dividerHabit"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
                         android:orientation="vertical">
 
                         <TextView
@@ -396,39 +569,37 @@
                             android:layout_height="wrap_content"
                             android:drawableStart="@drawable/ic_water_small"
                             android:drawablePadding="6dp"
-                            android:text="Drink water"
+                            android:text="Uống nước"
                             android:textColor="@color/text_primary"
-                            android:textSize="10sp" />
+                            android:textSize="11sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="8dp"
                             android:drawableStart="@drawable/ic_book_small"
                             android:drawablePadding="6dp"
-                            android:text="Read book"
+                            android:text="Đọc sách"
                             android:textColor="@color/text_primary"
-                            android:textSize="10sp" />
+                            android:textSize="11sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="8dp"
                             android:drawableStart="@drawable/ic_sleep_small"
                             android:drawablePadding="6dp"
-                            android:text="Go to sleep"
+                            android:text="Đi ngủ"
                             android:textColor="@color/text_primary"
-                            android:textSize="10sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <!-- Capybara giơ ngón cái ở góc dưới phải card -->
                     <ImageView
-                        android:layout_width="95dp"
-                        android:layout_height="95dp"
+                        android:layout_width="96dp"
+                        android:layout_height="96dp"
                         android:layout_alignParentEnd="true"
                         android:layout_alignParentBottom="true"
-                        android:layout_marginTop="48dp"
-                        android:layout_marginEnd="0dp"
                         android:src="@drawable/img_capy_thumb" />
                 </RelativeLayout>
 
@@ -436,17 +607,17 @@
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
                     android:layout_weight="1.08"
                     android:orientation="vertical"
                     android:weightSum="2">
 
-                    <!-- Card trên: STREAKS AND JOURNAL -->
+                    <!-- Card trên: CHUỖI VÀ NHẬT KÝ -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_marginBottom="8dp"
-                        android:layout_weight="0.85"
+                        android:layout_marginBottom="6dp"
+                        android:layout_weight="0.72"
                         android:background="@drawable/bg_card_streak_dark"
                         android:orientation="vertical"
                         android:padding="12dp">
@@ -454,7 +625,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="STREAKS AND JOURNAL"
+                            android:text="CHUỖI VÀ NHẬT KÝ"
                             android:textColor="@color/orange_accent"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -462,72 +633,204 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:layout_marginVertical="8dp"
+                            android:layout_marginVertical="6dp"
                             android:background="#4E7030" />
 
-                        <!-- 4 vòng tròn tiến độ nhỏ -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:weightSum="4">
 
-                            <com.google.android.material.progressindicator.CircularProgressIndicator
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="10dp"
-                                android:progress="60"
-                                app:indicatorColor="@color/orange_accent"
-                                app:indicatorSize="26dp"
-                                app:trackColor="#8BB954"
-                                app:trackThickness="3dp" />
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:orientation="vertical">
 
-                            <com.google.android.material.progressindicator.CircularProgressIndicator
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="10dp"
-                                android:progress="100"
-                                app:indicatorColor="#8BB954"
-                                app:indicatorSize="26dp"
-                                app:trackColor="#4E7030"
-                                app:trackThickness="3dp" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Ngày 1"
+                                    android:textColor="#CCFFFFFF"
+                                    android:textSize="9sp" />
 
-                            <com.google.android.material.progressindicator.CircularProgressIndicator
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="10dp"
-                                android:progress="85"
-                                app:indicatorColor="#8BB954"
-                                app:indicatorSize="26dp"
-                                app:trackColor="@color/orange_accent"
-                                app:trackThickness="3dp" />
+                                <com.google.android.material.progressindicator.CircularProgressIndicator
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_marginTop="2dp"
+                                    android:progress="100"
+                                    app:indicatorColor="#8BB954"
+                                    app:indicatorSize="22dp"
+                                    app:trackColor="#4E7030"
+                                    app:trackThickness="3dp" />
+                            </LinearLayout>
 
-                            <com.google.android.material.progressindicator.CircularProgressIndicator
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:progress="100"
-                                app:indicatorColor="@color/orange_accent"
-                                app:indicatorSize="26dp"
-                                app:trackColor="#4E7030"
-                                app:trackThickness="3dp" />
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Ngày 2"
+                                    android:textColor="#CCFFFFFF"
+                                    android:textSize="9sp" />
+
+                                <com.google.android.material.progressindicator.CircularProgressIndicator
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_marginTop="2dp"
+                                    android:progress="100"
+                                    app:indicatorColor="#8BB954"
+                                    app:indicatorSize="22dp"
+                                    app:trackColor="#4E7030"
+                                    app:trackThickness="3dp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Ngày 3"
+                                    android:textColor="#CCFFFFFF"
+                                    android:textSize="9sp" />
+
+                                <com.google.android.material.progressindicator.CircularProgressIndicator
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_marginTop="2dp"
+                                    android:progress="85"
+                                    app:indicatorColor="#8BB954"
+                                    app:indicatorSize="22dp"
+                                    app:trackColor="@color/orange_accent"
+                                    app:trackThickness="3dp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Ngày 4"
+                                    android:textColor="#CCFFFFFF"
+                                    android:textSize="9sp" />
+
+                                <com.google.android.material.progressindicator.CircularProgressIndicator
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_marginTop="2dp"
+                                    android:progress="100"
+                                    app:indicatorColor="@color/orange_accent"
+                                    app:indicatorSize="22dp"
+                                    app:trackColor="#4E7030"
+                                    app:trackThickness="3dp" />
+                            </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Card dưới: Khối xanh nhạt -->
+                    <!-- Card dưới: NHẬT KÝ (đã điền đầy đủ nội dung) -->
                     <LinearLayout
                         android:id="@+id/cardNoteSummary"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_marginTop="8dp"
-                        android:layout_weight="1.15"
+                        android:layout_marginTop="6dp"
+                        android:layout_weight="1.28"
                         android:background="@drawable/bg_card_emty_green"
                         android:orientation="vertical"
-                        android:padding="12dp" />
+                        android:padding="12dp">
+
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent">
+
+                                <TextView
+
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="NHẬT KÝ"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvJournalContent"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Suy nghĩ hôm nay"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="10sp" />
+
+                            </LinearLayout>
+                        </androidx.constraintlayout.widget.ConstraintLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="0dp"
+                            android:layout_marginTop="6dp"
+                            android:layout_weight="1"
+                            android:lineSpacingExtra="2dp"
+                            android:text="• Một ngày bình yên 🌿\n• Đọc 15 trang &amp; uống 2L nước\n• Hoàn thành hết thói quen! ✨"
+                            android:textColor="@color/text_primary"
+                            android:textSize="10.5sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_pill_white"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="3dp"
+                                android:text="Bình yên"
+                                android:textColor="@color/text_primary"
+                                android:textSize="9.5sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:background="@drawable/bg_pill_white"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="3dp"
+                                android:text="Hiệu quả"
+                                android:textColor="@color/text_primary"
+                                android:textSize="9.5sp" />
+                        </LinearLayout>
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
+    <!-- 6. Thanh điều hướng phía dưới ràng buộc đáy và 2 bên với parent -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/bottomNavContainer"
         android:layout_width="match_parent"
@@ -575,7 +878,7 @@
                 android:layout_width="0dp"
                 android:layout_height="26dp"
                 android:layout_weight="1"
-                android:src="@drawable/ic_thongke"
+                android:src="@drawable/ic_nav_mood"
                 app:tint="@color/text_primary" />
 
             <!-- Khoảng trống ở giữa cho nút Capybara -->
@@ -611,12 +914,11 @@
             android:layout_marginBottom="10dp"
             android:padding="4dp"
             android:scaleType="centerCrop"
-            android:src="@drawable/img_capy_wave"
+            android:src="@drawable/img_capy_center"
             app:layout_constraintBottom_toBottomOf="@id/llBottomBar"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
 </androidx.constraintlayout.widget.ConstraintLayout>
