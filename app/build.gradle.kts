@@ -3,13 +3,13 @@ plugins {
 }
 
 android {
-    namespace = "vn.edu.hau.habit"
+    namespace = "vn.edu.hau.appsk"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "vn.edu.hau.habit"
+        applicationId = "vn.edu.hau.appsk"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottomNavContainer"
+    android:layout_width="match_parent"
+    android:layout_height="104dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:translationZ="16dp">
+
+    <!-- Thanh ngang màu xanh nhạt bo tròn -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/bottomNavCard"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:layout_gravity="bottom"
+        app:cardBackgroundColor="#DCE7C6"
+        app:cardCornerRadius="34dp"
+        app:cardElevation="6dp"
+        app:strokeColor="#9BB764"
+        app:strokeWidth="2dp">
+
+        <LinearLayout
+            android:id="@+id/bottomNavPill"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp">
+
+            <!-- 1. Lịch -->
+            <FrameLayout
+                android:id="@+id/navCalendar"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_nav_item_selected"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/ivNavCalendar"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Lịch"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/iconmind"
+                    app:tint="@color/nav_icon_tint" />
+            </FrameLayout>
+
+            <!-- 2. Nhật ký -->
+            <FrameLayout
+                android:id="@+id/navJournal"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_nav_item_selected"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/ivNavJournal"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Nhật ký"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/tabler"
+                    app:tint="@color/nav_icon_tint" />
+            </FrameLayout>
+
+            <!-- Khoảng trống cho nút Capybara -->
+            <Space
+                android:layout_width="86dp"
+                android:layout_height="1dp" />
+
+            <!-- 3. AI Coach -->
+            <FrameLayout
+                android:id="@+id/navCoach"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_nav_item_selected"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/ivNavCoach"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="AI Coach"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/carbon"
+                    app:tint="@color/nav_icon_tint" />
+            </FrameLayout>
+
+            <!-- 4. Cài đặt (nút cuối cùng - đang chọn) -->
+            <FrameLayout
+                android:id="@+id/navSettings"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_nav_item_selected"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/ivNavSettings"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Cài đặt"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/linet"
+                    app:tint="@color/nav_icon_tint" />
+            </FrameLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Nút Capybara tròn nhô lên ở giữa -->
+    <FrameLayout
+        android:id="@+id/navCapybaraWrap"
+        android:layout_width="86dp"
+        android:layout_height="86dp"
+        android:layout_gravity="top|center_horizontal"
+        android:background="@drawable/elipe"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="3dp"
+        android:translationZ="24dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/navCapybara"
+            android:layout_width="match_parent"
+            android:layout_height="86dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/elipe"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
+    </FrameLayout>
+</FrameLayout>

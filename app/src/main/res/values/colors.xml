@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg_cream">#F7F8F0</color>
-    <color name="green_header_top">#CBE092</color>
-    <color name="green_dark">#36541C</color>
-    <color name="green_olive">#738A58</color>
-    <color name="green_card_light">#E2ECC8</color>
-    <color name="green_card_mid">#B9D17B</color>
-    <color name="orange_accent">#F48D5B</color>
-    <color name="text_primary">#283D16</color>
-    <color name="text_secondary">#677D52</color>
-    <color name="white">#FFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
 </resources>
