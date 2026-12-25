@@ -265,4 +265,52 @@ public final class StreakStore {
         prefs.edit().clear().commit();
         prefs.edit().putLong(KEY_START, today).commit();
     }
+
+    // ---------------------------------------------------------------------
+    // Dùng cho màn Thống kê
+    // ---------------------------------------------------------------------
+
+    /**
+     * Các ngày đã hoàn thành của một thói quen. Khóa "checkin" = check-in hằng ngày ở màn Streak;
+     * water / book / walk / sleep = thói quen ở màn Thói quen.
+     * TODO(DB): thay bằng truy vấn bảng check-in trong CSDL.
+     */
+    public synchronized Set<Long> getHabitDays(String key) {
+        if ("checkin".equals(key)) {
+            return new TreeSet<>(days);
+        }
+        return parseSet(prefs.getString(KEY_CHAL + key, ""));
+    }
+
+    /** Tổng số bản ghi (để biết đã có dữ liệu để thống kê hay chưa). */
+    public synchronized int totalRecords(String[] keys) {
+        int n = 0;
+        for (String k : keys) {
+            n += getHabitDays(k).size();
+        }
+        return n;
+    }
+
+    /** Chỉ cho thử nghiệm: nạp dữ liệu mẫu 40 ngày cho tất cả thói quen (ngẫu nhiên cố định). */
+    public synchronized void loadDemoStats(long today, String[] keys) {
+        clearAll(today);
+        java.util.Random rnd = new java.util.Random(7);
+        double[] chance = {0.85, 0.75, 0.6, 0.55, 0.7};
+        int[] sure = {6, 3, 0, 2, 4}; // vài ngày gần nhất chắc chắn đã làm để có chuỗi
+        startDay = today - 40;
+        for (int k = 0; k < keys.length; k++) {
+            Set<Long> s = new TreeSet<>();
+            for (long d = today - 40; d < today; d++) {
+                if (d >= today - sure[k % sure.length] || rnd.nextDouble() < chance[k % chance.length]) {
+                    s.add(d);
+                }
+            }
+            if ("checkin".equals(keys[k])) {
+                days.addAll(s);
+            } else {
+                prefs.edit().putString(KEY_CHAL + keys[k], join(s)).commit();
+            }
+        }
+        save();
+    }
 }
