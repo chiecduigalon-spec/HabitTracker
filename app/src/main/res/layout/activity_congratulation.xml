@@ -34,15 +34,16 @@
             android:scaleType="fitCenter"
             android:src="@drawable/gau_chuc_mung" />
 
+        <!-- Số ngày và ngày tháng được CongratulationActivity gán khi chạy; tools:text chỉ là chữ xem thử trong editor -->
         <TextView
             android:id="@+id/tvDay"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Day 12"
             android:textColor="@color/green_dark"
             android:textSize="56sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            tools:text="Day 12" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -57,16 +58,16 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Ngày 12 tháng 12 năm 2026"
             android:textColor="@color/green_dark"
             android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            tools:text="Ngày 12 tháng 12 năm 2026" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Bạn đã duy trì chuỗi !"
+            android:text="Bạn đã duy trì chuỗi!"
             android:textColor="@color/text_muted"
             android:textSize="14sp" />
     </LinearLayout>

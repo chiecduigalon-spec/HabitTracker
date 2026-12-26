@@ -214,7 +214,8 @@ public class StreakActivity extends AppCompatActivity {
         int best = StreakStore.bestStreak(days);
         boolean doneToday = days.contains(today);
 
-        tvDay.setText("Day " + current);
+        // Chưa check-in lần nào: Day 0. Đã từng check-in: tối thiểu Day 1 (đứt chuỗi thì quay về 1)
+        tvDay.setText("Day " + (days.isEmpty() ? 0 : Math.max(1, current)));
         tvStreakCurrent.setText(String.valueOf(current));
         tvStreakBest.setText(String.valueOf(best));
         tvTodayProgress.setText(doneToday ? "Xong" : "Chưa");
