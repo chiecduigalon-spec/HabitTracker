@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+    <!-- Đường sóng 1 (nhạt) -->
+    <path
+        android:pathData="M0,160 L0,115 C40,120 55,85 85,95 C115,105 135,60 160,50 L160,160 Z"
+        android:fillColor="#12708D4A" />
+    <!-- Đường sóng 2 -->
+    <path
+        android:pathData="M0,160 L0,135 C30,138 45,105 70,115 C95,125 115,85 145,78 L160,75 L160,160 Z"
+        android:fillColor="#18708D4A" />
+    <!-- Đường nét lượn sóng mảnh trang trí -->
+    <path
+        android:pathData="M0,100 C35,105 50,70 80,80 C110,90 130,45 160,35"
+        android:strokeColor="#25708D4A"
+        android:strokeWidth="1.2" />
+    <path
+        android:pathData="M0,85 C30,90 45,55 75,65 C105,75 125,30 155,20"
+        android:strokeColor="#18708D4A"
+        android:strokeWidth="1.2" />
+</vector>

@@ -24,8 +24,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="20dp">
-
-            <!-- 1. THẺ HỒ SƠ -->
+<!-- 1. THẺ HỒ SƠ -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardProfile"
                 android:layout_width="match_parent"

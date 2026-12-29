@@ -9,7 +9,6 @@ public class SansangActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.sansang);
 
-        NavHelper.bind(this, R.id.btnContinue, NhipdoActivity.class, false);
-        NavHelper.bind(this, R.id.btnSkip, DangnhapActivity.class, false);
+        NavHelper.bind(this, R.id.btnContinue, DangnhapActivity.class, false);
     }
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="habit_categories">
+        <item>🌿  Tinh thần</item><item>💧  Sức khỏe</item><item>📚  Học tập</item><item>✨  Khác</item>
+    </string-array>
+    <string-array name="habit_goal_units">
+        <item>Phút</item><item>Lần</item><item>ml</item><item>Bước</item>
+    </string-array>
+</resources>

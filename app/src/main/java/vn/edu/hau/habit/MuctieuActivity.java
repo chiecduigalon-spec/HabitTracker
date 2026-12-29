@@ -9,7 +9,7 @@ public class MuctieuActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.muctieu);
 
-        NavHelper.bind(this, R.id.btnContinue, DangnhapActivity.class, false);
+        NavHelper.bind(this, R.id.btnContinue, SansangActivity.class, false);
         NavHelper.bind(this, R.id.btnSkip, DangnhapActivity.class, false);
 
     }
