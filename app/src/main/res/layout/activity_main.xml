@@ -614,6 +614,7 @@
 
                     <!-- Card trên: CHUỖI VÀ NHẬT KÝ -->
                     <LinearLayout
+                        android:id="@+id/cardStreakJournal"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
                         android:layout_marginBottom="6dp"
