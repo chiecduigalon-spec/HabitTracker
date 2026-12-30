@@ -10,7 +10,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -25,21 +24,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-/**
- * Màn Thống kê. Số liệu thật, tính theo ngày giờ hiện tại của máy:
- *  - "Tất cả": tỉ lệ hoàn thành mỗi ngày = số thói quen đã làm / số thói quen được theo dõi
- *    (check-in hằng ngày ở màn Streak + các thói quen ở màn Thói quen).
- *  - Từng thói quen: tỉ lệ ngày hoàn thành, chuỗi hiện tại, biểu đồ theo ngày/tuần, lịch sử.
- *  - Tuần = Thứ 2 đến Chủ nhật của tuần chứa hôm nay. Tháng = tháng dương lịch hiện tại.
- *  - Chỉ cần có ít nhất 1 ngày dữ liệu là có thống kê. Chưa có dữ liệu thì hiện thông báo hướng dẫn.
- *  - Ngày tương lai và ngày trước khi bắt đầu dùng ứng dụng không tính vào tỉ lệ.
- *
- * Nguồn dữ liệu: StreakStore (lưu tạm trong máy vì chưa có CSDL).
- * TODO(DB): khi có CSDL chính thức, chỉ cần sửa hàm loadData() (đọc từ bảng check-in thói quen)
- *           và dev menu; các hàm tính toán và vẽ bên dưới giữ nguyên.
- * TODO(DB): "Tập luyện" và "Thiền" chưa có nguồn ghi nhận, sẽ tự có số liệu khi màn Thói quen
- *           ghi qua StreakStore.setChallengeDay("workout" / "meditate", ngày, true) hoặc khi có DB.
- */
 public class StatisticsActivity extends AppCompatActivity {
 
     // Màu 5 mức độ (nhạt -> đậm) dùng cho cột và bản đồ thói quen
@@ -54,20 +38,18 @@ public class StatisticsActivity extends AppCompatActivity {
 
     private static final String[] DAYS = {"T2", "T3", "T4", "T5", "T6", "T7", "CN"};
     private static final String[] WEEKS = {"Tuần 1", "Tuần 2", "Tuần 3", "Tuần 4"};
-    private static final String[] CAT_NAMES = {"", "Nước", "Giấc ngủ", "Tập luyện", "Đọc sách", "Đi bộ", "Thiền"};
-    /** Khóa dữ liệu theo thứ tự chip: 0 Tất cả, 1 Nước, 2 Ngủ, 3 Tập luyện, 4 Đọc sách, 5 Đi bộ, 6 Thiền. */
-    private static final String[] KEYS = {null, "water", "sleep", "workout", "book", "walk", "meditate"};
-    private static final String[] ALL_KEYS = {"checkin", "water", "sleep", "workout", "book", "walk", "meditate"};
+    private static final String[] CAT_NAMES = {"", "Nước", "Giấc ngủ", "Đọc sách", "Đi bộ"};
+    /** Khóa dữ liệu theo thứ tự chip: 0 Tất cả, 1 Nước, 2 Ngủ, 3 Đọc sách, 4 Đi bộ. */
+    private static final String[] KEYS = {null, "water", "sleep", "book", "walk"};
+    private static final String[] ALL_KEYS = {"checkin", "water", "sleep", "book", "walk"};
 
     private static String nameOf(String key) {
         switch (key) {
-            case "checkin": return "Check-in";
             case "water": return "Uống nước";
             case "sleep": return "Đi ngủ";
-            case "workout": return "Tập luyện";
             case "book": return "Đọc sách";
             case "walk": return "Đi bộ";
-            default: return "Thiền";
+            default: return "Check-in";
         }
     }
 
@@ -90,6 +72,7 @@ public class StatisticsActivity extends AppCompatActivity {
     private final Map<String, Set<Long>> data = new HashMap<>();
     private final List<String> overviewKeys = new ArrayList<>();
     private boolean anyData;
+
 
     /** Về màn chính: nếu màn chính còn trong ngăn xếp thì dùng lại, đã bị đóng thì mở mới. */
     private void goHome() {
@@ -117,9 +100,8 @@ public class StatisticsActivity extends AppCompatActivity {
         tabMonth = findViewById(R.id.tabMonth);
         // Thứ tự phải khớp với category: 0..6
         chips = new TextView[]{findViewById(R.id.chipAll), findViewById(R.id.chipWater),
-                findViewById(R.id.chipSleep), findViewById(R.id.chipWorkout),
-                findViewById(R.id.chipBook), findViewById(R.id.chipWalk),
-                findViewById(R.id.chipMeditate)};
+                findViewById(R.id.chipSleep), findViewById(R.id.chipBook),
+                findViewById(R.id.chipWalk)};
         sectionOverview = findViewById(R.id.sectionOverview);
         sectionDetail = findViewById(R.id.sectionDetail);
         chartOverview = findViewById(R.id.chartOverview);
@@ -151,7 +133,7 @@ public class StatisticsActivity extends AppCompatActivity {
             }
         });
 
-        // Thanh navbar dưới (dùng NavHelper của nhóm). Tab thống kê đang chọn nên không cần gắn.
+        // Thanh navbar dưới (dùng NavHelper của nhóm)
         NavHelper.bind(this, R.id.navHabit, MainHabitActivity.class, true);
         NavHelper.bind(this, R.id.navAi, MainAiActivity.class, true);
         NavHelper.bind(this, R.id.nav_statistics, StatisticsActivity.class, false);
@@ -174,12 +156,6 @@ public class StatisticsActivity extends AppCompatActivity {
             });
         }
 
-        // Công cụ thử nghiệm: nhấn giữ tiêu đề "Thống kê"
-        tvTitle.setOnLongClickListener(v -> {
-            showDevMenu();
-            return true;
-        });
-
         buildLegend();
         render(true);
     }
@@ -190,44 +166,22 @@ public class StatisticsActivity extends AppCompatActivity {
         render(false); // nạp lại số liệu mới nhất khi quay lại từ màn Streak / Thói quen
     }
 
-    private void showDevMenu() {
-        new AlertDialog.Builder(this)
-                .setTitle("Công cụ thử nghiệm")
-                .setItems(new String[]{"Nạp dữ liệu mẫu 40 ngày", "Xóa toàn bộ dữ liệu"}, (d, which) -> {
-                    if (which == 0) {
-                        store.loadDemoStats(StreakStore.today(), ALL_KEYS);
-                    } else {
-                        store.clearAll(StreakStore.today());
-                    }
-                    render(true);
-                })
-                .setNegativeButton("Đóng", null)
-                .show();
-    }
-
     // ------------------------------------------------------------------ dữ liệu
 
-    /** Nạp số liệu. TODO(DB): đọc từ CSDL thay cho StreakStore. */
+    /** Nạp số liệu từ CSDL / màn Thói quen (qua StreakStore). Gọi lại mỗi lần vẽ để luôn mới nhất. */
     private void loadData() {
         today = StreakStore.today();
         startDay = store.getStartDay();
         data.clear();
+        overviewKeys.clear();
         int total = 0;
         for (String k : ALL_KEYS) {
             Set<Long> s = store.getHabitDays(k);
             data.put(k, s);
             total += s.size();
+            overviewKeys.add(k);
         }
         anyData = total > 0;
-        overviewKeys.clear();
-        for (String k : ALL_KEYS) {
-            boolean core = k.equals("checkin") || k.equals("water") || k.equals("sleep")
-                    || k.equals("book") || k.equals("walk");
-            // Tập luyện / Thiền chỉ tính khi đã có dữ liệu (chưa có nguồn ghi nhận)
-            if (core || !data.get(k).isEmpty()) {
-                overviewKeys.add(k);
-            }
-        }
     }
 
     private boolean isChecked(String key, long day) {
@@ -256,12 +210,14 @@ public class StatisticsActivity extends AppCompatActivity {
             return -1;
         }
         int done = 0;
+        int need = 0;
         for (String k : overviewKeys) {
+            need++;
             if (isChecked(k, day)) {
                 done++;
             }
         }
-        return done * 100 / overviewKeys.size();
+        return need == 0 ? -1 : done * 100 / need;
     }
 
     /** Trung bình tỉ lệ các ngày có dữ liệu trong [from, to]; -1 nếu không có ngày nào. */
@@ -432,6 +388,9 @@ public class StatisticsActivity extends AppCompatActivity {
     private void renderDetail() {
         String key = KEYS[category];
         String name = CAT_NAMES[category];
+        if (renderAmountDetail(key, name)) {
+            return;
+        }
         Set<Long> set = data.get(key);
         long ws = weekStart();
         long ms = monthStart();
@@ -494,6 +453,120 @@ public class StatisticsActivity extends AppCompatActivity {
                     : StreakStore.weekdayLabel(d) + ", " + StreakStore.format(d);
             addHistoryRow(left, "Đã hoàn thành");
         }
+    }
+
+    /** Số có dấu chấm ngăn nghìn: 2200 -> "2.200". */
+    private static String fmt(long v) {
+        return String.format(java.util.Locale.GERMANY, "%,d", v);
+    }
+
+    /** Nhãn ngắn trên cột: 2200 -> "2,2k". */
+    private static String shortNum(long v) {
+        if (v >= 10000) {
+            return (v / 1000) + "k";
+        }
+        if (v >= 1000) {
+            return String.format(java.util.Locale.GERMANY, "%.1fk", v / 1000.0);
+        }
+        return String.valueOf(v);
+    }
+
+    /**
+     * Chi tiết có số liệu thật cho Nước / Đọc sách / Đi bộ (lấy từ màn Thói quen): số ml / phút / bước mỗi ngày,
+     * kể cả ngày chưa đạt mục tiêu. Trả về false nếu chưa có số liệu nào (dùng cách hiển thị theo ngày hoàn thành).
+     */
+    private boolean renderAmountDetail(String key, String name) {
+        if (!"water".equals(key) && !"walk".equals(key) && !"book".equals(key)) {
+            return false;
+        }
+        Map<Long, Long> amt = store.getHabitAmounts(key);
+        if (amt.isEmpty()) {
+            return false;
+        }
+        long goal = Math.max(1, store.getHabitGoal(key));
+        String unit = "water".equals(key) ? "ml" : "walk".equals(key) ? "bước" : "phút";
+        String what = "water".equals(key) ? "Lượng nước" : "walk".equals(key) ? "Số bước" : "Thời gian đọc sách";
+        long ws = weekStart();
+        long ms = monthStart();
+        long from = month ? ms : ws;
+        long to = month ? ms + daysInMonth() - 1 : ws + 6;
+
+        long sum = 0;
+        int n = 0;
+        long max = goal;
+        for (long d = from; d <= Math.min(to, today); d++) {
+            Long v = amt.get(d);
+            if (v != null) {
+                sum += v;
+                n++;
+                max = Math.max(max, v);
+            }
+        }
+
+        tvDetailAvgTitle.setText(what + " trung bình");
+        tvHistoryTitle.setText("Lịch sử " + name.toLowerCase());
+        chartDetail.removeAllViews();
+        historyContainer.removeAllViews();
+
+        if (!month) {
+            tvDetailChartTitle.setText(what + " theo ngày (Tuần này)");
+            for (int i = 0; i < 7; i++) {
+                long d = ws + i;
+                Long v = amt.get(d);
+                long val = v == null ? 0 : v;
+                int h = val == 0 ? 4 : (int) Math.max(4, val * 160 / max);
+                addBarColumn(chartDetail, DAYS[i], d > today ? null : (val == 0 ? "—" : shortNum(val)),
+                        h, val >= goal ? BAR : LEVEL_COLORS[3], 8);
+            }
+        } else {
+            tvDetailChartTitle.setText(what + " theo tuần (Tháng này, trung bình mỗi ngày)");
+            for (int w = 0; w < 4; w++) {
+                long s = 0;
+                int c = 0;
+                for (int i = 0; i < 7; i++) {
+                    long d = ms + w * 7 + i;
+                    Long v = amt.get(d);
+                    if (v != null && d <= today) {
+                        s += v;
+                        c++;
+                    }
+                }
+                long avg = c == 0 ? 0 : s / c;
+                int h = avg == 0 ? 4 : (int) Math.max(4, avg * 160 / max);
+                addBarColumn(chartDetail, WEEKS[w], avg == 0 ? "—" : shortNum(avg), h, BAR, 20);
+            }
+        }
+
+        if (n == 0) {
+            tvDetailAvg.setText("--");
+            tvDetailUnit.setText("");
+            tvDetailGoal.setText("");
+        } else {
+            long avg = sum / n;
+            tvDetailAvg.setText(fmt(avg));
+            tvDetailUnit.setText(unit + "/ngày");
+            tvDetailGoal.setText((avg * 100 / goal) + "% mục tiêu");
+        }
+        Long t = amt.get(today);
+        tvDetailToday.setText("Hôm nay: " + fmt(t == null ? 0 : t) + " / " + fmt(goal) + " " + unit
+                + (t != null && t >= goal ? " ✓" : ""));
+
+        List<Long> recent = new ArrayList<>(amt.keySet());
+        java.util.Collections.reverse(recent);
+        int shown = 0;
+        for (long d : recent) {
+            if (d > today) {
+                continue;
+            }
+            long v = amt.get(d);
+            String left = d == today ? "Hôm nay" : d == today - 1 ? "Hôm qua"
+                    : StreakStore.weekdayLabel(d) + ", " + StreakStore.format(d);
+            addHistoryRow(left, fmt(v) + " / " + fmt(goal) + " " + unit + (v >= goal ? " ✓" : ""));
+            if (++shown == 5) {
+                break;
+            }
+        }
+        return true;
     }
 
     private void addHistoryRow(String left, String right) {

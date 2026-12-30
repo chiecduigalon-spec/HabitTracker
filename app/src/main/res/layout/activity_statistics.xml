@@ -145,16 +145,6 @@
                 android:textSize="13sp" />
 
             <TextView
-                android:id="@+id/chipWorkout"
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:text="Tập luyện"
-                android:textSize="13sp" />
-
-            <TextView
                 android:id="@+id/chipBook"
                 android:layout_width="wrap_content"
                 android:layout_height="34dp"
@@ -168,19 +158,9 @@
                 android:id="@+id/chipWalk"
                 android:layout_width="wrap_content"
                 android:layout_height="34dp"
-                android:layout_marginEnd="8dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:text="Đi bộ"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/chipMeditate"
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:text="Thiền"
                 android:textSize="13sp" />
         </LinearLayout>
     </HorizontalScrollView>
@@ -349,7 +329,7 @@
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <!-- ===== Chi tiết (Nước / Ngủ / Tập luyện / Đọc sách / Đi bộ / Thiền) ===== -->
+            <!-- ===== Chi tiết (Nước / Ngủ / Đọc sách / Đi bộ) ===== -->
             <LinearLayout
                 android:id="@+id/sectionDetail"
                 android:layout_width="match_parent"

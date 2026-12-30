@@ -567,7 +567,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text=" (30 ngày)"
+                            android:text=" (20 ngày)"
                             android:textColor="@color/green_dark"
                             android:textSize="12sp" />
 
@@ -575,7 +575,7 @@
                             android:id="@+id/tvChalCount1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="12/30"
+                            android:text="0/20"
                             android:textColor="@color/green_dark"
                             android:textSize="11sp" />
 
@@ -593,8 +593,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:max="30"
-                        android:progress="12"
+                        android:max="20"
+                        android:progress="0"
                         app:indicatorColor="@color/green_dark"
                         app:trackColor="@color/white"
                         app:trackCornerRadius="5dp"
@@ -637,7 +637,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text=" (30 ngày)"
+                            android:text=" (10 ngày)"
                             android:textColor="@color/green_dark"
                             android:textSize="12sp" />
 
@@ -645,7 +645,7 @@
                             android:id="@+id/tvChalCount2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="12/30"
+                            android:text="0/10"
                             android:textColor="@color/green_dark"
                             android:textSize="11sp" />
 
@@ -663,8 +663,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:max="30"
-                        android:progress="12"
+                        android:max="10"
+                        android:progress="0"
                         app:indicatorColor="@color/green_dark"
                         app:trackColor="@color/white"
                         app:trackCornerRadius="5dp"
@@ -707,7 +707,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text=" (30 ngày)"
+                            android:text=" (7 ngày)"
                             android:textColor="@color/green_dark"
                             android:textSize="12sp" />
 
@@ -715,7 +715,7 @@
                             android:id="@+id/tvChalCount3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="12/30"
+                            android:text="0/7"
                             android:textColor="@color/green_dark"
                             android:textSize="11sp" />
 
@@ -733,8 +733,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:max="30"
-                        android:progress="12"
+                        android:max="7"
+                        android:progress="0"
                         app:indicatorColor="@color/green_dark"
                         app:trackColor="@color/white"
                         app:trackCornerRadius="5dp"
@@ -777,7 +777,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text=" (30 ngày)"
+                            android:text=" (5 ngày)"
                             android:textColor="@color/green_dark"
                             android:textSize="12sp" />
 
@@ -785,7 +785,7 @@
                             android:id="@+id/tvChalCount4"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="8/30"
+                            android:text="0/5"
                             android:textColor="@color/green_dark"
                             android:textSize="11sp" />
 
@@ -803,8 +803,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:max="30"
-                        android:progress="8"
+                        android:max="5"
+                        android:progress="0"
                         app:indicatorColor="@color/green_dark"
                         app:trackColor="@color/white"
                         app:trackCornerRadius="5dp"
@@ -847,7 +847,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text=" (30 ngày)"
+                            android:text=" (10 ngày)"
                             android:textColor="@color/green_dark"
                             android:textSize="12sp" />
 
@@ -855,7 +855,7 @@
                             android:id="@+id/tvChalCount5"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="20/30"
+                            android:text="0/10"
                             android:textColor="@color/green_dark"
                             android:textSize="11sp" />
 
@@ -873,147 +873,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:max="30"
-                        android:progress="20"
-                        app:indicatorColor="@color/green_dark"
-                        app:trackColor="@color/white"
-                        app:trackCornerRadius="5dp"
-                        app:trackThickness="10dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="@color/green_card"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/green_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="12dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tvChalName6"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Thiền tĩnh tâm"
-                            android:textColor="@color/green_dark"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text=" (30 ngày)"
-                            android:textColor="@color/green_dark"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:id="@+id/tvChalCount6"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="5/30"
-                            android:textColor="@color/green_dark"
-                            android:textSize="11sp" />
-
-                        <ImageView
-                            android:id="@+id/imgChalLock6"
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:layout_marginStart="4dp"
-                            android:contentDescription="Chưa mở khóa"
-                            android:src="@drawable/ic_lock" />
-                    </LinearLayout>
-
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/pbChal6"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:max="30"
-                        android:progress="5"
-                        app:indicatorColor="@color/green_dark"
-                        app:trackColor="@color/white"
-                        app:trackCornerRadius="5dp"
-                        app:trackThickness="10dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/green_card"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/green_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="12dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tvChalName7"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Chiến thần tập luyện"
-                            android:textColor="@color/green_dark"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text=" (30 ngày)"
-                            android:textColor="@color/green_dark"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:id="@+id/tvChalCount7"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="15/30"
-                            android:textColor="@color/green_dark"
-                            android:textSize="11sp" />
-
-                        <ImageView
-                            android:id="@+id/imgChalLock7"
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:layout_marginStart="4dp"
-                            android:contentDescription="Chưa mở khóa"
-                            android:src="@drawable/ic_lock" />
-                    </LinearLayout>
-
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/pbChal7"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:max="30"
-                        android:progress="15"
+                        android:max="10"
+                        android:progress="0"
                         app:indicatorColor="@color/green_dark"
                         app:trackColor="@color/white"
                         app:trackCornerRadius="5dp"
@@ -1041,7 +902,7 @@
         android:layout_marginEnd="8dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Thông báo"
-        android:src="@drawable/ic_notification_bell"
+        android:src="@drawable/ic_bell"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
