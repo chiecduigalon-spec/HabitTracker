@@ -1,4 +1,4 @@
-﻿package vn.edu.hau.habit;
+package vn.edu.hau.habit;
 
 import android.os.Bundle;
 
