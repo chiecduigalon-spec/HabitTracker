@@ -1,6 +1,9 @@
 package vn.edu.hau.habit;
 
 import android.app.TimePickerDialog;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.CountDownTimer;
@@ -9,10 +12,14 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.CheckBox;
 import android.widget.ProgressBar;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,6 +33,8 @@ import java.util.Calendar;
 import java.util.Locale;
 
 public class MainHabitActivity extends AppCompatActivity {
+    private LinearLayout habitListContainer;
+    private String sessionUserId;
 
     private LinearLayout weekDaysRow;
     private TextView tvCalendarMonth, tvCurrentDate, tvTodayDate, btnPreviousMonth, btnNextMonth;
@@ -34,7 +43,9 @@ public class MainHabitActivity extends AppCompatActivity {
     private View habitWater, btnDrinkIconAdd;
     private LinearLayout habitReading, habitWalking, habitSleep;
     private CircularProgressIndicator progressDrinkRing;
+    private CircularProgressIndicator progressWalkingRing;
     private TextView tvWaterProgress, tvDrinkTarget, tvReadingProgress, tvWalkingProgress, tvSleepTime;
+    private TextView tvReadingSubtitle;
     private TextView btnWaterAction, btnReadingAction, btnWalkingAction, btnSleepAction;
 
     // Progress, Checklist & Mood
@@ -42,14 +53,17 @@ public class MainHabitActivity extends AppCompatActivity {
     private ProgressBar progressToday;
     private CheckBox checkWater, checkReading, checkWalking, checkSleep;
 
-    private int waterMl = 2210;
-    private final int waterGoalMl = 2000;
-    private int readingMinutes = 20, readingGoal = 20;
+    private int waterMl = 0;
+    private int waterGoalMl = 2000;
+    private int readingMinutes = 0, readingGoal = 20;
     private CountDownTimer readingTimer;
     private long remainingMillis = 20 * 60 * 1000L;
+    private long readingAccumulatedMillis = 0L;
+    private long readingTimerStartedAt = 0L;
     private boolean isTimerRunning = false;
+    private String loadedProgressDate;
 
-    private int walkingSteps = 4200, walkingGoal = 6000;
+    private int walkingSteps = 0, walkingGoal = 6000;
     private String stepSource = "Health Connect";
     private int sleepHour = 22, sleepMinute = 30;
 
@@ -61,21 +75,36 @@ public class MainHabitActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main_habit);
+        sessionUserId = getSharedPreferences("auth_session", MODE_PRIVATE).getString("user_id", null);
+        loadTodayProgress();
+        loadHabitGoals();
 
         initViews();
         setupHabitCardMeshes();
         setupCalendarControls();
         setupHabitActions();
         setupMoodListeners();
+        renderMoodHistory();
+        habitListContainer = findViewById(R.id.habitListContainer);
+        refreshStoredHabits();
         renderHabitWeek();
         renderHabitState();
+
+        NavHelper.bind(this, R.id.nav_statistics, StatisticsActivity.class, true);
+        NavHelper.bind(this, R.id.navHabit, MainHabitActivity.class, false);
+        NavHelper.bind(this, R.id.navAi, MainAiActivity.class, true);
+        NavHelper.bind(this, R.id.btnCenterCapy, MainActivity.class, true);
+        NavHelper.bind(this, R.id.navProfile, AccountActivity.class, false);
+
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (readingTimer != null) readingTimer.cancel();
+        stopTimer();
     }
+
+    @Override protected void onResume(){super.onResume();String today=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new java.util.Date());if(loadedProgressDate!=null&&!loadedProgressDate.equals(today)){stopTimer();getSharedPreferences("habit_daily_progress",MODE_PRIVATE).edit().remove(today+"_water").remove(today+"_steps").remove(today+"_reading_ms").apply();loadTodayProgress();renderHabitState();}if(habitListContainer!=null)refreshStoredHabits();refreshJournalList();}
 
     private void initViews() {
         weekDaysRow = findViewById(R.id.weekDaysRow);
@@ -91,6 +120,7 @@ public class MainHabitActivity extends AppCompatActivity {
         habitSleep = findViewById(R.id.habitSleep);
 
         progressDrinkRing = findViewById(R.id.progressDrinkRing);
+        progressWalkingRing = findViewById(R.id.progressWalkingRing);
         btnDrinkIconAdd = findViewById(R.id.btnDrinkIconAdd);
         tvWaterProgress = findViewById(R.id.tvWaterProgress);
         tvDrinkTarget = findViewById(R.id.tvDrinkTarget);
@@ -108,6 +138,7 @@ public class MainHabitActivity extends AppCompatActivity {
         progressToday = findViewById(R.id.progressToday);
 
         tvMoodStatus = findViewById(R.id.tvMoodStatus);
+        tvReadingSubtitle=findViewById(R.id.tvReadingSubtitle);
     }
 
     private void setupHabitCardMeshes() {
@@ -162,10 +193,11 @@ public class MainHabitActivity extends AppCompatActivity {
             if (isSelected) {
                 dayCard.setBackgroundResource(R.drawable.bg_selected_day);
                 tvDayNumber.setTextColor(Color.WHITE);
-                ivMascot.setVisibility(View.GONE);
+                if(isPast){setMoodIconForCompletion(ivMascot,getDayCompletionPercent(dayCal));ivMascot.setVisibility(View.VISIBLE);}else ivMascot.setVisibility(View.GONE);
             } else if (isPast) {
                 dayCard.setBackgroundResource(R.drawable.bg_past_day_gradient);
                 tvDayNumber.setTextColor(Color.parseColor("#263B20"));
+                setMoodIconForCompletion(ivMascot,getDayCompletionPercent(dayCal));
                 ivMascot.setVisibility(View.VISIBLE);
             } else {
                 dayCard.setBackgroundResource(R.drawable.bg_card);
@@ -181,6 +213,17 @@ public class MainHabitActivity extends AppCompatActivity {
         }
     }
 
+    private int getDayCompletionPercent(Calendar date){
+        String key=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(date.getTime());
+        android.content.SharedPreferences p=getSharedPreferences("habit_daily_progress",MODE_PRIVATE);
+        String suffix=sessionUserId==null?"guest":sessionUserId;
+        int total=3,done=0;if(p.getInt(key+"_water",0)>=waterGoalMl)done++;if(p.getLong(key+"_reading_ms",0)>=readingGoal*60_000L)done++;if(p.getInt(key+"_steps",0)>=walkingGoal)done++;
+        if(sessionUserId!=null){DatabaseHelper db=new DatabaseHelper(this);for(DatabaseHelper.HabitRow habit:db.getHabitsForUser(sessionUserId)){if(!"active".equals(habit.status)||key.compareTo(habit.startDate)<0)continue;int dow=date.get(Calendar.DAY_OF_WEEK);int bit=1<<(dow==Calendar.SUNDAY?6:dow-2);if("weekly".equals(habit.cadence)&&(habit.weekdaysMask&bit)==0)continue;total++;if(db.hasCheckIn(habit.id,key))done++;}db.close();}
+        return total==0?0:done*100/total;
+    }
+
+    private void setMoodIconForCompletion(ImageView icon,int percent){int resource;if(percent==0||percent<25)resource=R.drawable.ic_mood_sad;else if(percent<50)resource=R.drawable.ic_mood_normal;else if(percent<75)resource=R.drawable.ic_mood_happy;else resource=R.drawable.ic_mood_great;icon.setImageResource(resource);icon.setContentDescription("Hoàn thành "+percent+" phần trăm");}
+
     private void onDateSelected(Calendar date) {
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         Toast.makeText(this, "Đã chọn " + sdf.format(date.getTime()), Toast.LENGTH_SHORT).show();
@@ -193,13 +236,16 @@ public class MainHabitActivity extends AppCompatActivity {
         }
         View btnCreateHabit = findViewById(R.id.btnCreateHabit);
         if (btnCreateHabit != null) {
-            btnCreateHabit.setOnClickListener(v -> Toast.makeText(this, "Mở màn hình tạo thói quen", Toast.LENGTH_SHORT).show());
+            btnCreateHabit.setOnClickListener(v -> startActivity(new Intent(this, CreateHabitActivity.class)));
         }
+        View btnEditGoals=findViewById(R.id.btnEditHabitGoals);if(btnEditGoals!=null)btnEditGoals.setOnClickListener(v->showHabitGoalsDialog());
 
         View.OnClickListener addWater = v -> {
             waterMl += 200;
+            saveTodayProgress();
             setCheckedSafe(checkWater, waterMl >= waterGoalMl);
             renderHabitState();
+
         };
         if (btnWaterAction != null) btnWaterAction.setOnClickListener(addWater);
         if (btnDrinkIconAdd != null) btnDrinkIconAdd.setOnClickListener(addWater);
@@ -210,62 +256,131 @@ public class MainHabitActivity extends AppCompatActivity {
             btnSleepAction.setOnClickListener(v -> new TimePickerDialog(this, (view, h, m) -> {
                 sleepHour = h;
                 sleepMinute = m;
+                String suffix=sessionUserId==null?"guest":sessionUserId;getSharedPreferences("habit_goals",MODE_PRIVATE).edit().putInt(suffix+"_sleep_hour",h).putInt(suffix+"_sleep_minute",m).apply();
                 setCheckedSafe(checkSleep, true);
                 renderHabitState();
+
             }, sleepHour, sleepMinute, true).show());
         }
 
         View btnWriteJournal = findViewById(R.id.btnWriteJournal);
         if (btnWriteJournal != null) {
-            btnWriteJournal.setOnClickListener(v -> Toast.makeText(this, "Mở trình viết nhật ký", Toast.LENGTH_SHORT).show());
+            btnWriteJournal.setOnClickListener(v -> startActivity(new Intent(this, JournalActivity.class)));
         }
     }
 
+    private void loadHabitGoals(){String suffix=sessionUserId==null?"guest":sessionUserId;android.content.SharedPreferences p=getSharedPreferences("habit_goals",MODE_PRIVATE);waterGoalMl=p.getInt(suffix+"_water_goal",2000);readingGoal=p.getInt(suffix+"_reading_goal",20);walkingGoal=p.getInt(suffix+"_walking_goal",6000);sleepHour=p.getInt(suffix+"_sleep_hour",22);sleepMinute=p.getInt(suffix+"_sleep_minute",30);remainingMillis=Math.max(0,readingGoal*60_000L-readingAccumulatedMillis);}
+
+    private void showHabitGoalsDialog(){
+        LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dpToPx(20),dpToPx(8),dpToPx(20),0);
+        EditText water=new EditText(this);water.setInputType(InputType.TYPE_CLASS_NUMBER);water.setHint("Uống nước mỗi ngày (ml)");water.setText(String.valueOf(waterGoalMl));form.addView(water);
+        EditText reading=new EditText(this);reading.setInputType(InputType.TYPE_CLASS_NUMBER);reading.setHint("Đọc sách mỗi ngày (phút)");reading.setText(String.valueOf(readingGoal));form.addView(reading);
+        EditText walking=new EditText(this);walking.setInputType(InputType.TYPE_CLASS_NUMBER);walking.setHint("Đi bộ mỗi ngày (bước)");walking.setText(String.valueOf(walkingGoal));form.addView(walking);
+        TextView sleep=new TextView(this);sleep.setText("Giờ nhắc đi ngủ: "+String.format(Locale.getDefault(),"%02d:%02d",sleepHour,sleepMinute));sleep.setTextColor(Color.rgb(49,85,28));sleep.setPadding(0,dpToPx(12),0,dpToPx(12));form.addView(sleep);sleep.setOnClickListener(v->new TimePickerDialog(this,(picker,h,m)->{sleepHour=h;sleepMinute=m;sleep.setText("Giờ nhắc đi ngủ: "+String.format(Locale.getDefault(),"%02d:%02d",h,m));},sleepHour,sleepMinute,true).show());
+        new AlertDialog.Builder(this).setTitle("Chỉnh mục tiêu từng mục").setView(form).setNegativeButton("Hủy",null).setPositiveButton("Lưu",(d,w)->{try{int newWater=Integer.parseInt(water.getText().toString()),newReading=Integer.parseInt(reading.getText().toString()),newWalking=Integer.parseInt(walking.getText().toString());if(newWater<1||newReading<1||newWalking<1)throw new NumberFormatException();waterGoalMl=newWater;readingGoal=newReading;walkingGoal=newWalking;String suffix=sessionUserId==null?"guest":sessionUserId;getSharedPreferences("habit_goals",MODE_PRIVATE).edit().putInt(suffix+"_water_goal",waterGoalMl).putInt(suffix+"_reading_goal",readingGoal).putInt(suffix+"_walking_goal",walkingGoal).putInt(suffix+"_sleep_hour",sleepHour).putInt(suffix+"_sleep_minute",sleepMinute).apply();remainingMillis=Math.max(0,readingGoal*60_000L-readingAccumulatedMillis);renderHabitState();}catch(Exception e){Toast.makeText(this,"Mục tiêu cần là số lớn hơn 0",Toast.LENGTH_LONG).show();}}).show();
+    }
+
+    private void showCreateHabitDialog() {
+        EditText title = new EditText(this); title.setHint("Tên thói quen");
+        EditText category = new EditText(this); category.setHint("Danh mục");
+        EditText goal = new EditText(this); goal.setHint("Mục tiêu (số lượng / phút)"); goal.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        Spinner goalType=new Spinner(this); goalType.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Hoàn thành","Số lượng","Thời lượng"}));
+        CheckBox[] days=new CheckBox[7];String[] dayNames={"T2","T3","T4","T5","T6","T7","CN"};
+        LinearLayout form = new LinearLayout(this); form.setPadding(32,12,32,0); form.setOrientation(LinearLayout.VERTICAL); form.addView(title); form.addView(category);form.addView(goalType);form.addView(goal);
+        TextView scheduleLabel=new TextView(this);scheduleLabel.setText("Chọn ngày lặp (để trống = hằng ngày)");form.addView(scheduleLabel);
+        LinearLayout dayRow=new LinearLayout(this);for(int i=0;i<7;i++){days[i]=new CheckBox(this);days[i].setText(dayNames[i]);days[i].setTextSize(11);dayRow.addView(days[i]);}form.addView(dayRow);
+        new AlertDialog.Builder(this).setTitle("Tạo thói quen").setView(form)
+                .setNegativeButton("Hủy",null).setPositiveButton("Lưu",(d,w)->{
+                    String name=title.getText().toString().trim();
+                    if(name.isEmpty() || sessionUserId==null){ Toast.makeText(this,"Nhập tên và đăng nhập lại",Toast.LENGTH_SHORT).show(); return; }
+                    int mask=0;for(int i=0;i<7;i++)if(days[i].isChecked())mask|=1<<i;
+                    String cadence=mask==0?"daily":"weekly";if(mask==0)mask=127;
+                    String[] goalTypes={"completion","quantity","duration"};Double target=null;try{if(goalType.getSelectedItemPosition()>0)target=Double.parseDouble(goal.getText().toString());}catch(Exception ignored){}
+                    if(goalType.getSelectedItemPosition()>0&&target==null){Toast.makeText(this,"Nhập mục tiêu hợp lệ",Toast.LENGTH_SHORT).show();return;}
+                    DatabaseHelper db=new DatabaseHelper(this);
+                    db.insertHabit(sessionUserId,name,category.getText().toString().trim(),goalTypes[goalType.getSelectedItemPosition()],target,goalType.getSelectedItemPosition()==2?"phút":"lần",new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new java.util.Date()),cadence,mask);
+                    db.close(); refreshStoredHabits();
+                }).show();
+    }
+
+    private void refreshStoredHabits() {
+        if (habitListContainer==null || sessionUserId==null) return;
+        DatabaseHelper db=new DatabaseHelper(this);
+        for(int i=habitListContainer.getChildCount()-1;i>=0;i--){View child=habitListContainer.getChildAt(i);if("stored-habit".equals(child.getTag()))habitListContainer.removeViewAt(i);}
+        java.util.List<DatabaseHelper.HabitRow> rows=db.getHabitsForUser(sessionUserId);
+        String today=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new java.util.Date());
+        for(int i=rows.size()-1;i>=0;i--){
+            DatabaseHelper.HabitRow h=rows.get(i);
+            LinearLayout card=new LinearLayout(this); card.setPadding(16,12,12,12); card.setGravity(android.view.Gravity.CENTER_VERTICAL); card.setBackgroundResource(R.drawable.bg_soft_card);
+            card.setTag("stored-habit");
+            LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.bottomMargin=dpToPx(8); card.setLayoutParams(cp);
+            CheckBox done=new CheckBox(this); done.setChecked(db.hasCheckIn(h.id,today)); done.setEnabled("active".equals(h.status));
+            TextView label=new TextView(this); label.setText(h.title+"  •  "+("paused".equals(h.status)?"Đang tạm dừng":"Đang hoạt động")); label.setTextColor(Color.rgb(38,59,32)); label.setTextSize(14); label.setPadding(8,0,0,0);
+            card.addView(done); card.addView(label,new LinearLayout.LayoutParams(0,-2,1));
+            done.setOnCheckedChangeListener((button,checked)->{ DatabaseHelper actionDb=new DatabaseHelper(this); boolean ok=actionDb.toggleCheckIn(sessionUserId,h.id,today,checked); if(!ok){button.setChecked(!checked);Toast.makeText(this,"Không thể ghi nhận: đã check-in hoặc thói quen chưa đến hạn",Toast.LENGTH_SHORT).show();} updateStoredSummary(rows,actionDb,today); actionDb.close(); });
+            card.setOnLongClickListener(v->{ String[] actions={"Chi tiết / lịch sử / Streak","Sửa tên","Tạm dừng / kích hoạt lại","Lưu trữ","Đặt nhắc nhở","Xóa thói quen"}; new AlertDialog.Builder(this).setTitle(h.title).setItems(actions,(dialog,which)->{ if(which==0){java.util.List<String> dates=db.getCheckInDates(sessionUserId,h.id);int[] streak=db.getStreaks(sessionUserId,h.id,h.cadence,h.weekdaysMask,h.startDate);String history=dates.isEmpty()?"Chưa có check-in":android.text.TextUtils.join("\n",dates);new AlertDialog.Builder(this).setTitle("Streak hiện tại: "+streak[0]+" ngày • tốt nhất: "+streak[1]+" ngày").setMessage("Lịch sử check-in:\n"+history).setPositiveButton("Đóng",null).show();}else if(which==1){ EditText input=new EditText(this);input.setText(h.title);new AlertDialog.Builder(this).setTitle("Sửa tên").setView(input).setNegativeButton("Hủy",null).setPositiveButton("Lưu",(x,y)->{db.editHabit(sessionUserId,h.id,input.getText().toString(),h.category==null?"":h.category);refreshStoredHabits();}).show();}else if(which==4){showReminderDialog(h);}else if(which==5){new AlertDialog.Builder(this).setTitle("Xóa thói quen?").setMessage("Thói quen và toàn bộ check-in, nhắc nhở liên quan sẽ bị xóa vĩnh viễn.").setNegativeButton("Hủy",null).setPositiveButton("Xóa",(x,y)->{cancelHabitReminder(h.id);db.deleteHabit(sessionUserId,h.id);refreshStoredHabits();}).show();} else {db.setHabitStatus(sessionUserId,h.id,which==3?"archived":("paused".equals(h.status)?"active":"paused"));refreshStoredHabits();}}).show();return true; });
+            habitListContainer.addView(card,0);
+        }
+        updateStoredSummary(rows,db,today); db.close();
+    }
+
+    private void refreshJournalList(){if(sessionUserId==null)return;DatabaseHelper db=new DatabaseHelper(this);java.util.List<DatabaseHelper.JournalRow> rows=db.getRecentJournals(sessionUserId,2);db.close();if(rows.isEmpty())return;setJournalRow(1,rows.get(0));View second=findViewById(R.id.journalItem2);if(rows.size()>1)setJournalRow(2,rows.get(1));else if(second!=null)second.setVisibility(View.GONE);}
+
+    private void setJournalRow(int index,DatabaseHelper.JournalRow row){TextView title=findViewById(index==1?R.id.tvJournalTitle1:R.id.tvJournalTitle2);TextView body=findViewById(index==1?R.id.tvJournalContent1:R.id.tvJournalContent2);TextView date=findViewById(index==1?R.id.tvJournalDate1:R.id.tvJournalDate2);ImageView moodIcon=findViewById(index==1?R.id.imgJournalMood1:R.id.imgJournalMood2);View item=findViewById(index==1?R.id.journalItem1:R.id.journalItem2);if(title!=null)title.setText(row.title);if(body!=null)body.setText(row.body.isEmpty()?"(Không có nội dung)":row.body);if(date!=null){String dateText=row.date==null?"":row.date;try{dateText=new SimpleDateFormat("dd/MM",Locale.getDefault()).format(new SimpleDateFormat("yyyy-MM-dd",Locale.US).parse(row.date));}catch(Exception ignored){}String mood=getSharedPreferences("habit_moods",MODE_PRIVATE).getString(row.date,null);String[] codes={"very_sad","sad","normal","happy","great"};String[] names={"Rất buồn","Buồn","Bình thường","Vui","Tuyệt vời"};int[] icons={R.drawable.ic_mood_very_sad,R.drawable.ic_mood_sad,R.drawable.ic_mood_normal,R.drawable.ic_mood_happy,R.drawable.ic_mood_great};for(int i=0;i<codes.length;i++)if(codes[i].equals(mood)){dateText+=" • "+names[i];if(moodIcon!=null){moodIcon.setImageResource(icons[i]);moodIcon.setVisibility(View.VISIBLE);}}if(moodIcon!=null&&mood==null)moodIcon.setVisibility(View.INVISIBLE);date.setText(dateText);}if(item!=null)item.setVisibility(View.VISIBLE);}
+
+    private void updateStoredSummary(java.util.List<DatabaseHelper.HabitRow> rows,DatabaseHelper db,String date){
+        updateDailyProgressSummary(date);
+    }
+
+    private void updateDailyProgressSummary(String date){
+        int done=0,total=3;
+        if(waterMl>=waterGoalMl)done++;
+        if(readingAccumulatedMillis>=readingGoal*60_000L)done++;
+        if(walkingSteps>=walkingGoal)done++;
+        if(sessionUserId!=null){DatabaseHelper db=new DatabaseHelper(this);Calendar day=Calendar.getInstance();try{day.setTime(new SimpleDateFormat("yyyy-MM-dd",Locale.US).parse(date));}catch(Exception ignored){}for(DatabaseHelper.HabitRow habit:db.getHabitsForUser(sessionUserId)){if(!"active".equals(habit.status)||habit.startDate==null||date.compareTo(habit.startDate)<0)continue;int dow=day.get(Calendar.DAY_OF_WEEK);int bit=1<<(dow==Calendar.SUNDAY?6:dow-2);if("weekly".equals(habit.cadence)&&(habit.weekdaysMask&bit)==0)continue;total++;if(db.hasCheckIn(habit.id,date))done++;}db.close();}
+        int percent=total==0?0:Math.min(100,done*100/total);
+        if(tvCompletedSummary!=null)tvCompletedSummary.setText(done+"/"+total+" thói quen");
+        if(tvProgressPercent!=null)tvProgressPercent.setText(percent+"%");
+        if(progressToday!=null)progressToday.setProgress(percent);
+        if(tvChecklistSubtitle!=null)tvChecklistSubtitle.setText("Đã hoàn thành hôm nay • "+done+" việc");
+    }
+
+    private int dpToPx(int dp) { return Math.round(dp * getResources().getDisplayMetrics().density); }
+
+    private void cancelHabitReminder(String habitId){int id=habitId.hashCode()&0x7fffffff;Intent i=new Intent(this,HabitReminderReceiver.class);PendingIntent pi=PendingIntent.getBroadcast(this,id,i,PendingIntent.FLAG_NO_CREATE|PendingIntent.FLAG_IMMUTABLE);if(pi!=null){((AlarmManager)getSystemService(ALARM_SERVICE)).cancel(pi);pi.cancel();}}
+
+    private void showReminderDialog(DatabaseHelper.HabitRow habit){
+        if(android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},41);Toast.makeText(this,"Cho phép thông báo rồi chạm giữ thói quen để đặt nhắc lại",Toast.LENGTH_LONG).show();return;}
+        Calendar now=Calendar.getInstance();new TimePickerDialog(this,(picker,hour,minute)->{
+            Calendar first=Calendar.getInstance();first.set(Calendar.HOUR_OF_DAY,hour);first.set(Calendar.MINUTE,minute);first.set(Calendar.SECOND,0);if(first.getTimeInMillis()<=System.currentTimeMillis())first.add(Calendar.DAY_OF_MONTH,1);
+            int mask="weekly".equals(habit.cadence)?habit.weekdaysMask:127;int id=habit.id.hashCode()&0x7fffffff;
+            Intent intent=new Intent(this,HabitReminderReceiver.class).putExtra("title",habit.title).putExtra("mask",mask);
+            PendingIntent pi=PendingIntent.getBroadcast(this,id,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            AlarmManager alarms=(AlarmManager)getSystemService(ALARM_SERVICE);alarms.setInexactRepeating(AlarmManager.RTC_WAKEUP,first.getTimeInMillis(),AlarmManager.INTERVAL_DAY,pi);
+            DatabaseHelper db=new DatabaseHelper(this);db.saveReminder(habit.id,String.format(Locale.US,"%02d:%02d",hour,minute),mask,id);db.close();Toast.makeText(this,"Đã lưu nhắc nhở",Toast.LENGTH_SHORT).show();
+        },now.get(Calendar.HOUR_OF_DAY),now.get(Calendar.MINUTE),true).show();
+    }
+
     private void showReadingTimerDialog() {
-        final TextView tvTimer = new TextView(this);
-        tvTimer.setPadding(40, 32, 40, 16);
-        tvTimer.setTextSize(28f);
-        tvTimer.setGravity(android.view.Gravity.CENTER);
-        tvTimer.setText(String.format(Locale.getDefault(), "%02d:%02d", remainingMillis / 60000L, (remainingMillis / 1000L) % 60L));
+        LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setGravity(android.view.Gravity.CENTER_HORIZONTAL);content.setPadding(dpToPx(20),dpToPx(12),dpToPx(20),dpToPx(8));
+        TextView caption=new TextView(this);caption.setText("Thời gian đọc hôm nay");caption.setTextColor(Color.rgb(82,100,71));caption.setTextSize(14);caption.setGravity(android.view.Gravity.CENTER);content.addView(caption,new LinearLayout.LayoutParams(-1,dpToPx(32)));
+        FrameLayout circle=new FrameLayout(this);LinearLayout.LayoutParams circleParams=new LinearLayout.LayoutParams(dpToPx(220),dpToPx(220));circleParams.topMargin=dpToPx(10);content.addView(circle,circleParams);
+        CircularProgressIndicator ring=new CircularProgressIndicator(this);ring.setMax(100);ring.setIndicatorSize(dpToPx(210));ring.setTrackThickness(dpToPx(12));ring.setTrackColor(0xffe4e9d6);ring.setIndicatorColor(0xff7b6bd6);ring.setProgress((int)Math.min(100,readingAccumulatedMillis*100/(readingGoal*60_000L)));FrameLayout.LayoutParams ringParams=new FrameLayout.LayoutParams(-1,-1,android.view.Gravity.CENTER);circle.addView(ring,ringParams);
+        LinearLayout center=new LinearLayout(this);center.setOrientation(LinearLayout.VERTICAL);center.setGravity(android.view.Gravity.CENTER);FrameLayout.LayoutParams centerParams=new FrameLayout.LayoutParams(dpToPx(150),dpToPx(150),android.view.Gravity.CENTER);circle.addView(center,centerParams);
+        TextView timerText=new TextView(this);timerText.setText(formatDuration(Math.max(0,readingGoal*60_000L-readingAccumulatedMillis)));timerText.setTextColor(Color.rgb(39,45,62));timerText.setTextSize(30);timerText.setTypeface(null,android.graphics.Typeface.BOLD);timerText.setGravity(android.view.Gravity.CENTER);center.addView(timerText);
+        TextView focusLabel=new TextView(this);focusLabel.setText("ĐỌC SÁCH");focusLabel.setTextColor(Color.rgb(104,112,128));focusLabel.setTextSize(11);center.addView(focusLabel);
+        TextView startButton=new TextView(this);startButton.setGravity(android.view.Gravity.CENTER);startButton.setTextColor(Color.WHITE);startButton.setTextSize(15);startButton.setTypeface(null,android.graphics.Typeface.BOLD);startButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff7968d4));startButton.setBackgroundResource(R.drawable.bg_ai_disclaimer);startButton.setText(isTimerRunning?"Tạm dừng":"▶  Bắt đầu");LinearLayout.LayoutParams startParams=new LinearLayout.LayoutParams(-1,dpToPx(48));startParams.topMargin=dpToPx(14);content.addView(startButton,startParams);
+        TextView closeButton=new TextView(this);closeButton.setText("Đóng");closeButton.setGravity(android.view.Gravity.CENTER);closeButton.setTextColor(Color.rgb(82,100,71));closeButton.setTextSize(14);LinearLayout.LayoutParams closeParams=new LinearLayout.LayoutParams(-1,dpToPx(42));content.addView(closeButton,closeParams);
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("Đồng hồ đọc sách")
-                .setView(tvTimer)
-                .setPositiveButton("Bắt đầu / Dừng", null)
-                .setNeutralButton("+5 phút", (d, w) -> {
-                    readingMinutes += 5;
-                    setCheckedSafe(checkReading, readingMinutes >= readingGoal);
-                    renderHabitState();
-                })
-                .setNegativeButton("Đóng", (d, w) -> stopTimer())
-                .create();
-
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            if (isTimerRunning) {
-                stopTimer();
-            } else {
-                isTimerRunning = true;
-                readingTimer = new CountDownTimer(remainingMillis, 1000L) {
-                    @Override public void onTick(long ms) {
-                        remainingMillis = ms;
-                        tvTimer.setText(String.format(Locale.getDefault(), "%02d:%02d", ms / 60000L, (ms / 1000L) % 60L));
-                    }
-                    @Override public void onFinish() {
-                        isTimerRunning = false;
-                        readingMinutes = Math.max(readingMinutes, readingGoal);
-                        setCheckedSafe(checkReading, true);
-                        renderHabitState();
-                        dialog.dismiss();
-                    }
-                }.start();
-            }
-        }));
-        dialog.show();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Đồng hồ tập trung").setView(content).create();
+        startButton.setOnClickListener(v->{if(isTimerRunning){stopTimer();startButton.setText("▶  Tiếp tục");timerText.setText(formatDuration(Math.max(0,readingGoal*60_000L-readingAccumulatedMillis)));ring.setProgress((int)Math.min(100,readingAccumulatedMillis*100/(readingGoal*60_000L)));}else{remainingMillis=Math.max(0,readingGoal*60_000L-readingAccumulatedMillis);if(remainingMillis==0){dialog.dismiss();return;}isTimerRunning=true;readingTimerStartedAt=System.currentTimeMillis();startButton.setText("Tạm dừng");readingTimer=new CountDownTimer(remainingMillis,1000){@Override public void onTick(long ms){long elapsed=readingAccumulatedMillis+System.currentTimeMillis()-readingTimerStartedAt;timerText.setText(formatDuration(ms));ring.setProgress((int)Math.min(100,elapsed*100/(readingGoal*60_000L)));}@Override public void onFinish(){isTimerRunning=false;readingAccumulatedMillis=readingGoal*60_000L;readingMinutes=readingGoal;saveTodayProgress();setCheckedSafe(checkReading,true);renderHabitState();timerText.setText("00:00");ring.setProgress(100);startButton.setText("Hoàn thành");}}.start();}});
+        closeButton.setOnClickListener(v->{if(isTimerRunning)stopTimer();dialog.dismiss();});dialog.setOnCancelListener(d->{if(isTimerRunning)stopTimer();});dialog.show();
     }
 
     private void stopTimer() {
-        isTimerRunning = false;
+        boolean wasRunning=isTimerRunning;isTimerRunning = false;
         if (readingTimer != null) readingTimer.cancel();
+        if(wasRunning){readingAccumulatedMillis=Math.min(readingGoal*60_000L,readingAccumulatedMillis+System.currentTimeMillis()-readingTimerStartedAt);readingMinutes=(int)(readingAccumulatedMillis/60_000L);saveTodayProgress();renderHabitState();}
     }
 
     private void showStepSyncDialog() {
@@ -281,9 +396,11 @@ public class MainHabitActivity extends AppCompatActivity {
                 .setPositiveButton("Cập nhật", (d, w) -> {
                     try {
                         walkingSteps = Math.max(0, Integer.parseInt(input.getText().toString().trim()));
+                    saveTodayProgress();
                     } catch (NumberFormatException ignored) {}
                     setCheckedSafe(checkWalking, walkingSteps >= walkingGoal);
                     renderHabitState();
+
                 })
                 .setNegativeButton("Hủy", null)
                 .show();
@@ -293,43 +410,45 @@ public class MainHabitActivity extends AppCompatActivity {
         if (tvWaterProgress != null) tvWaterProgress.setText(String.format(Locale.getDefault(), "%,d ml", waterMl));
         if (tvDrinkTarget != null) tvDrinkTarget.setText(String.format(Locale.getDefault(), "%d ml", waterGoalMl));
         if (progressDrinkRing != null) progressDrinkRing.setProgress(Math.min(100, (waterMl * 100) / waterGoalMl));
-        if (tvReadingProgress != null) tvReadingProgress.setText(String.format(Locale.getDefault(), "%d / %d phút", readingMinutes, readingGoal));
+        if (progressWalkingRing != null) progressWalkingRing.setProgress(Math.min(100,walkingSteps*100/walkingGoal));
+        TextView walkingBadge=findViewById(R.id.tvWalkingBadge);if(walkingBadge!=null)walkingBadge.setText(Math.min(100,walkingSteps*100/walkingGoal)+"%");
+        boolean readingComplete=readingAccumulatedMillis>=readingGoal*60_000L;
+        if(tvReadingProgress!=null)tvReadingProgress.setText(String.format(Locale.getDefault(),"%d phút %02d giây / %d phút",readingAccumulatedMillis/60_000L,(readingAccumulatedMillis/1000L)%60L,readingGoal));
+        if(tvReadingSubtitle!=null)tvReadingSubtitle.setVisibility(readingComplete?View.VISIBLE:View.GONE);
+        if(btnReadingAction!=null)btnReadingAction.setText(readingComplete?"Đã hoàn thành":(readingAccumulatedMillis>0?"Tiếp tục đọc":"Bắt đầu đọc sách"));
+        setCheckedSafe(checkWater,waterMl>=waterGoalMl);setCheckedSafe(checkReading,readingAccumulatedMillis>=readingGoal*60_000L);setCheckedSafe(checkWalking,walkingSteps>=walkingGoal);
         if (tvWalkingProgress != null) tvWalkingProgress.setText(String.format(Locale.getDefault(), "%,d bước", walkingSteps));
+        TextView walkingSub=findViewById(R.id.tvWalkingSub);if(walkingSub!=null)walkingSub.setText(String.format(Locale.getDefault(),"%.1f km / %,d bước",walkingSteps*0.0007f,walkingGoal));
         if (tvSleepTime != null) tvSleepTime.setText(String.format(Locale.getDefault(), "%02d:%02d", sleepHour, sleepMinute));
 
-        int done = 0, total = 0;
-        for (CheckBox cb : new CheckBox[]{checkWater, checkReading, checkWalking, checkSleep}) {
-            if (cb != null) { total++; if (cb.isChecked()) done++; }
-        }
-        int pct = total == 0 ? 0 : (done * 100) / total;
-        if (tvCompletedSummary != null) tvCompletedSummary.setText(done + "/" + total + " thói quen");
-        if (tvProgressPercent != null) tvProgressPercent.setText(pct + "%");
-        if (progressToday != null) progressToday.setProgress(pct);
-        if (tvChecklistSubtitle != null) tvChecklistSubtitle.setText("Checklist hôm nay • " + done + " việc đã xong");
+        updateDailyProgressSummary(new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new java.util.Date()));
     }
+
+    private void loadTodayProgress(){String date=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new java.util.Date());loadedProgressDate=date;android.content.SharedPreferences p=getSharedPreferences("habit_daily_progress",MODE_PRIVATE);waterMl=p.getInt(date+"_water",0);walkingSteps=p.getInt(date+"_steps",0);readingAccumulatedMillis=p.getLong(date+"_reading_ms",0);readingMinutes=(int)(readingAccumulatedMillis/60_000L);remainingMillis=Math.max(0,readingGoal*60_000L-readingAccumulatedMillis);}
+    private void saveTodayProgress(){String date=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new java.util.Date());getSharedPreferences("habit_daily_progress",MODE_PRIVATE).edit().putInt(date+"_water",waterMl).putInt(date+"_steps",walkingSteps).putLong(date+"_reading_ms",readingAccumulatedMillis).apply();}
+    private String formatDuration(long millis){return String.format(Locale.getDefault(),"%02d:%02d",millis/60_000L,(millis/1000L)%60L);}
 
     private void setCheckedSafe(CheckBox cb, boolean checked) {
         if (cb != null) cb.setChecked(checked);
     }
-    private void markHabit(String key, CheckBox cb, boolean checked) {
-        setCheckedSafe(cb, checked);
-        StreakStore.get(this).setChallengeDay(key, StreakStore.today(), checked);
-    }
 
     private void setupMoodListeners() {
-        bindMood(R.id.moodVerySad, "Rất buồn");
-        bindMood(R.id.moodSad, "Buồn");
-        bindMood(R.id.moodNormal, "Bình thường");
-        bindMood(R.id.moodHappy, "Vui");
-        bindMood(R.id.moodGreat, "Tuyệt vời");
+        View history=findViewById(R.id.btnMoodHistory);if(history!=null)history.setOnClickListener(v->startActivity(new Intent(this,MoodHistoryActivity.class)));
+        bindMood(R.id.moodVerySad, "Rất buồn", "very_sad");
+        bindMood(R.id.moodSad, "Buồn", "sad");
+        bindMood(R.id.moodNormal, "Bình thường", "normal");
+        bindMood(R.id.moodHappy, "Vui", "happy");
+        bindMood(R.id.moodGreat, "Tuyệt vời", "great");
     }
 
-    private void bindMood(int viewId, String label) {
+    private void bindMood(int viewId, String label, String code) {
         View view = findViewById(viewId);
         if (view != null && tvMoodStatus != null) {
-            view.setOnClickListener(v -> tvMoodStatus.setText(label));
+            view.setOnClickListener(v -> {tvMoodStatus.setText(label);String day=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new java.util.Date());getSharedPreferences("habit_moods",MODE_PRIVATE).edit().putString(day,code).apply();renderMoodHistory();});
         }
     }
+
+    private void renderMoodHistory(){int[] ids={R.id.moodDay1,R.id.moodDay2,R.id.moodDay3,R.id.moodDay4,R.id.moodDay5,R.id.moodDay6,R.id.moodDay7};String[] codes={"very_sad","sad","normal","happy","great"};int[] icons={R.drawable.ic_mood_very_sad,R.drawable.ic_mood_sad,R.drawable.ic_mood_normal,R.drawable.ic_mood_happy,R.drawable.ic_mood_great};String[] labels={"Rất buồn","Buồn","Bình thường","Vui","Tuyệt vời"};android.content.SharedPreferences prefs=getSharedPreferences("habit_moods",MODE_PRIVATE);Calendar day=Calendar.getInstance();day.add(Calendar.DAY_OF_MONTH,-6);for(int i=0;i<7;i++){TextView item=findViewById(ids[i]);String date=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(day.getTime());String code=prefs.getString(date,null);int icon=R.drawable.ic_mood_normal;for(int j=0;j<codes.length;j++)if(codes[j].equals(code))icon=icons[j];item.setText(new SimpleDateFormat("dd",Locale.getDefault()).format(day.getTime()));android.graphics.drawable.Drawable d=getDrawable(icon);if(d!=null){int size=dpToPx(25);d.setBounds(0,0,size,size);item.setCompoundDrawables(null,d,null,null);item.setCompoundDrawablePadding(dpToPx(3));}if(i==6&&tvMoodStatus!=null){String current=prefs.getString(date,null);String label="Chưa ghi";for(int j=0;j<codes.length;j++)if(codes[j].equals(current))label=labels[j];tvMoodStatus.setText(label);}day.add(Calendar.DAY_OF_MONTH,1);}}
 
     private static Calendar getStartOfDay(Calendar src) {
         Calendar cal = (Calendar) src.clone();

@@ -153,7 +153,10 @@ public class StatisticsActivity extends AppCompatActivity {
 
         // Thanh navbar dưới (dùng NavHelper của nhóm). Tab thống kê đang chọn nên không cần gắn.
         NavHelper.bind(this, R.id.navHabit, MainHabitActivity.class, true);
+        NavHelper.bind(this, R.id.navAi, MainAiActivity.class, true);
+        NavHelper.bind(this, R.id.nav_statistics, StatisticsActivity.class, false);
         NavHelper.bind(this, R.id.btnCenterCapy, MainActivity.class, true);
+        NavHelper.bind(this, R.id.navProfile, AccountActivity.class, false);
 
         tabWeek.setOnClickListener(v -> {
             month = false;

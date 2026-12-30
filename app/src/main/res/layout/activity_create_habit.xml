@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#F3F7E4">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="10dp" android:paddingBottom="14dp" android:orientation="vertical">
+        <TextView android:id="@+id/btnCreateHabitBack" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_habit_input" android:gravity="center" android:text="‹" android:textSize="25sp" android:textColor="#31551C" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Tạo thói quen" android:textColor="#263B20" android:textSize="23sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Chọn mục tiêu và lịch phù hợp với bạn." android:textColor="#71815F" android:textSize="12sp" />
+    </LinearLayout>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="18dp" android:paddingEnd="18dp" android:paddingBottom="14dp" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="14dp" android:background="@drawable/bg_card" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thông tin thói quen" android:textColor="#34472A" android:textSize="14sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Tên thói quen" android:textColor="#526447" android:textSize="11sp" />
+                <EditText android:id="@+id/etHabitTitle" android:layout_width="match_parent" android:layout_height="42dp" android:layout_marginTop="4dp" android:paddingHorizontal="12dp" android:background="@drawable/bg_habit_input" android:hint="Ví dụ: Thiền 5 phút" android:textSize="13sp" android:inputType="textCapSentences" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:text="Danh mục" android:textColor="#526447" android:textSize="11sp" />
+                <Spinner android:id="@+id/spHabitCategory" android:layout_width="match_parent" android:layout_height="42dp" android:layout_marginTop="3dp" android:background="@drawable/bg_habit_chip" android:paddingHorizontal="10dp" android:entries="@array/habit_categories" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:padding="14dp" android:background="@drawable/bg_card" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mục tiêu và lịch thực hiện" android:textColor="#34472A" android:textSize="14sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:text="Mục tiêu mỗi ngày" android:textColor="#526447" android:textSize="11sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="42dp" android:layout_marginTop="4dp" android:orientation="horizontal">
+                    <EditText android:id="@+id/etHabitGoal" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/bg_habit_chip" android:paddingHorizontal="10dp" android:hint="20" android:inputType="numberDecimal" android:textSize="13sp" />
+                    <Spinner android:id="@+id/spHabitGoalType" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:layout_marginStart="6dp" android:background="@drawable/bg_habit_chip" android:paddingHorizontal="8dp" android:entries="@array/habit_goal_units" />
+                </LinearLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Ngày lặp lại" android:textColor="#526447" android:textSize="11sp" />
+                <LinearLayout android:id="@+id/habitWeekdayRow" android:layout_width="match_parent" android:layout_height="42dp" android:layout_marginTop="3dp" android:gravity="center_vertical" android:orientation="horizontal">
+                    <CheckBox android:id="@+id/dayMon" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:button="@null" android:gravity="center" android:text="T2" android:textSize="10sp" android:textColor="#31551C" android:background="@drawable/bg_habit_chip" android:checked="true" />
+                    <CheckBox android:id="@+id/dayTue" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_marginStart="3dp" android:button="@null" android:gravity="center" android:text="T3" android:textSize="10sp" android:textColor="#31551C" android:background="@drawable/bg_habit_chip" android:checked="true" />
+                    <CheckBox android:id="@+id/dayWed" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_marginStart="3dp" android:button="@null" android:gravity="center" android:text="T4" android:textSize="10sp" android:textColor="#31551C" android:background="@drawable/bg_habit_chip" android:checked="true" />
+                    <CheckBox android:id="@+id/dayThu" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_marginStart="3dp" android:button="@null" android:gravity="center" android:text="T5" android:textSize="10sp" android:textColor="#31551C" android:background="@drawable/bg_habit_chip" android:checked="true" />
+                    <CheckBox android:id="@+id/dayFri" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_marginStart="3dp" android:button="@null" android:gravity="center" android:text="T6" android:textSize="10sp" android:textColor="#31551C" android:background="@drawable/bg_habit_chip" android:checked="true" />
+                    <CheckBox android:id="@+id/daySat" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_marginStart="3dp" android:button="@null" android:gravity="center" android:text="T7" android:textSize="10sp" android:textColor="#31551C" android:background="@drawable/bg_habit_chip" />
+                    <CheckBox android:id="@+id/daySun" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_marginStart="3dp" android:button="@null" android:gravity="center" android:text="CN" android:textSize="10sp" android:textColor="#31551C" android:background="@drawable/bg_habit_chip" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:padding="14dp" android:background="@drawable/bg_card" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Nhắc nhở" android:textColor="#34472A" android:textSize="14sp" android:textStyle="bold" />
+                    <Switch android:id="@+id/swHabitReminder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="false" android:thumbTint="#FFFFFF" android:trackTint="#31551C" />
+                </LinearLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Vào những ngày đã chọn" android:textColor="#71815F" android:textSize="11sp" />
+                <TextView android:id="@+id/btnHabitReminderTime" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="8dp" android:background="@drawable/bg_habit_chip" android:gravity="center_vertical" android:paddingHorizontal="12dp" android:text="◷  Nhắc nhở                         07:00  ⌄" android:textColor="#4B6B2B" android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="12dp" android:background="#FFFFFF">
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveHabit" android:layout_width="match_parent" android:layout_height="50dp" android:text="＋  Tạo thói quen" android:textAllCaps="false" android:textColor="#FFFFFF" android:textStyle="bold" app:backgroundTint="#31551C" app:cornerRadius="18dp" />
+    </LinearLayout>
+</LinearLayout>

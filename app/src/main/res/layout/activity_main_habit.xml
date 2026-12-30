@@ -61,7 +61,7 @@
                     android:layout_width="46dp"
                     android:layout_height="46dp"
                     android:background="@drawable/bg_card"
-                    android:src="@drawable/ic_notification"
+                    android:src="@drawable/ic_notification_bell"
                     android:scaleType="fitCenter"
                     android:padding="13dp"
                     android:contentDescription="Thông báo" />
@@ -267,6 +267,21 @@
                     android:textStyle="bold"
                     android:clickable="true"
                     android:focusable="true" />
+                <TextView
+                    android:id="@+id/btnEditHabitGoals"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_soft_card"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="Mục tiêu"
+                    android:textColor="#526F32"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:clickable="true"
+                    android:focusable="true" />
             </LinearLayout>
 
             <!-- HABIT STACK -->
@@ -435,6 +450,11 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -456,14 +476,6 @@
                             android:textColor="#2F4226"
                             android:textSize="14sp"
                             android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvReadingBadge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="✓"
-                            android:textColor="#556B24"
-                            android:textSize="13sp" />
                     </LinearLayout>
 
                     <TextView
@@ -471,16 +483,18 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="20 / 20 phút"
+                        android:text="0 phút 00 giây / 20 phút"
                         android:textColor="#5A6E26"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvReadingSubtitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Đạt mục tiêu hôm nay"
+                        android:visibility="gone"
                         android:textColor="#728061"
                         android:textSize="11sp" />
 
@@ -493,10 +507,12 @@
                         android:gravity="center"
                         android:text="Đã hoàn thành"
                         android:textColor="#FFFFFF"
+                        android:background="@drawable/bg_ai_disclaimer"
                         android:textSize="12sp"
                         android:textStyle="bold"
                         android:clickable="true"
                         android:focusable="true" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <!-- 3. WALKING -->
@@ -507,13 +523,19 @@
                     android:layout_marginBottom="12dp"
                     android:background="@drawable/bg_soft_card"
                     android:clipToOutline="true"
-                    android:orientation="vertical"
+                    android:orientation="horizontal"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
                     android:paddingTop="15dp"
                     android:paddingBottom="16dp"
                     android:clickable="true"
                     android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -540,16 +562,8 @@
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
-                        <TextView
-                            android:id="@+id/tvWalkingBadge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="70%"
-                            android:textColor="#7D7443"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
 
+                    </LinearLayout>
                     <TextView
                         android:id="@+id/tvWalkingProgress"
                         android:layout_width="match_parent"
@@ -582,6 +596,33 @@
                         android:textStyle="bold"
                         android:clickable="true"
                         android:focusable="true" />
+                    </LinearLayout>
+
+                    <FrameLayout
+                        android:layout_width="90dp"
+                        android:layout_height="90dp"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="8dp">
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
+                            android:id="@+id/progressWalkingRing"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:max="100"
+                            android:progress="0"
+                            app:indicatorColor="#657A32"
+                            app:indicatorSize="82dp"
+                            app:trackColor="#557D7443"
+                            app:trackThickness="6dp" />
+                        <TextView
+                            android:id="@+id/tvWalkingBadge"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="0%"
+                            android:textColor="#526447"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </FrameLayout>
                 </LinearLayout>
 
                 <!-- 4. SLEEP -->
@@ -667,64 +708,6 @@
                         android:clickable="true"
                         android:focusable="true" />
                 </LinearLayout>
-            </LinearLayout>
-
-            <!-- CHECKLIST HEADER -->
-            <TextView
-                android:id="@+id/tvChecklistTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="Bạn đã hoàn thành những gì?"
-                android:textColor="#263B20"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvChecklistSubtitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Checklist hôm nay • 2 việc đã xong"
-                android:textColor="#71815F"
-                android:textSize="11sp" />
-
-            <!-- CHECKLIST CARD -->
-            <LinearLayout
-                android:id="@+id/checklistContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="vertical">
-
-                <CheckBox
-                    android:id="@+id/checkWater"
-                    style="@style/HabitCheckBox"
-                    android:layout_marginBottom="9dp"
-                    android:background="@drawable/bg_card"
-                    android:checked="true"
-                    android:text="Đã uống đủ nước\n8/8 ly • 2.000 ml" />
-
-                <CheckBox
-                    android:id="@+id/checkReading"
-                    style="@style/HabitCheckBox"
-                    android:layout_marginBottom="9dp"
-                    android:background="@drawable/bg_card"
-                    android:checked="true"
-                    android:text="Đã đọc sách 20 phút\n20/20 phút • Mục tiêu đã đạt" />
-
-                <CheckBox
-                    android:id="@+id/checkWalking"
-                    style="@style/HabitCheckBox"
-                    android:layout_marginBottom="9dp"
-                    android:background="@drawable/bg_card"
-                    android:text="Đi bộ đủ 6.000 bước\n4.200/6.000 bước • Đã đi 3,0 km" />
-
-                <CheckBox
-                    android:id="@+id/checkSleep"
-                    style="@style/HabitCheckBox"
-                    android:background="@drawable/bg_card"
-                    android:text="Đi ngủ đúng giờ\n22:30 • Đã bật nhắc nhở" />
             </LinearLayout>
 
             <!-- MOOD SECTION -->
@@ -1072,6 +1055,7 @@
                     android:focusable="true">
 
                     <ImageView
+                        android:id="@+id/imgJournalMood1"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_marginEnd="4dp"
@@ -1136,6 +1120,7 @@
                     android:focusable="true">
 
                     <ImageView
+                        android:id="@+id/imgJournalMood2"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_marginEnd="4dp"

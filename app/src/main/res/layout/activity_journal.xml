@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cream_bg">
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="20dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnJournalBack"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_ai_day_chip"
+                    android:contentDescription="Quay lại"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_back" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/tvJournalDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_ai_pill"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="8dp"
+                    android:textColor="@color/green_dark"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:text="Viết nhật ký"
+                android:textColor="@color/text_primary"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="Ghi lại điều bạn muốn nhớ."
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tiêu đề"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etJournalTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/bg_ai_edit_field"
+                    android:hint="Nhập tiêu đề"
+                    android:inputType="textCapSentences"
+                    android:paddingHorizontal="13dp"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_secondary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="15dp"
+                    android:text="Nội dung"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etJournalBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="190dp"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/bg_ai_edit_field"
+                    android:gravity="top|start"
+                    android:hint="Bạn muốn ghi lại điều gì hôm nay?"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:padding="13dp"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_secondary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Tâm trạng hôm nay"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Không bắt buộc"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout android:id="@+id/moodVerySad" style="@style/MoodOption"
+                        android:background="@drawable/bg_soft_card"
+                        android:contentDescription="Rất buồn"
+                        android:orientation="vertical">
+                        <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_mood_very_sad" android:contentDescription="@null" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rất buồn" android:textColor="@color/text_primary" android:textSize="9sp" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/moodSad" style="@style/MoodOption"    android:orientation="vertical" android:background="@drawable/bg_soft_card" android:contentDescription="Buồn">
+                        <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_mood_sad" android:contentDescription="@null" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Buồn" android:textColor="@color/text_primary" android:textSize="9sp" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/moodNormal" style="@style/MoodOption"  android:orientation="vertical"  android:background="@drawable/bg_soft_card" android:contentDescription="Bình thường">
+                        <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_mood_normal" android:contentDescription="@null" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bình thường" android:textColor="@color/text_primary" android:textSize="9sp" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/moodHappy" style="@style/MoodOption" android:orientation="vertical"   android:background="@drawable/bg_soft_card" android:contentDescription="Vui">
+                        <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_mood_happy" android:contentDescription="@null" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Vui" android:textColor="@color/text_primary" android:textSize="9sp" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/moodGreat" style="@style/MoodOption"  android:orientation="vertical"  android:background="@drawable/bg_soft_card" android:contentDescription="Tuyệt vời">
+                        <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_mood_great" android:contentDescription="@null" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tuyệt vời" android:textColor="@color/text_primary" android:textSize="9sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnSaveJournal"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_green_card"
+                android:gravity="center"
+                android:text="✓ Lưu nhật ký"
+                android:textColor="@color/cream_bg"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>
