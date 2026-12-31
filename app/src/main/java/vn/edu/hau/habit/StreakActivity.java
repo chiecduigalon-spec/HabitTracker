@@ -23,7 +23,9 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 
@@ -62,6 +64,13 @@ public class StreakActivity extends AppCompatActivity {
             R.drawable.huy_hieu_5, R.drawable.huy_hieu_1, R.drawable.huy_hieu_2, R.drawable.huy_hieu_4,
             R.drawable.huy_hieu_3};
 
+    /** Thử thách của thói quen tự tạo: chuỗi 7 ngày đến hạn liên tiếp. */
+    private static final int CUSTOM_GOAL = 7;
+    /** Thẻ thử thách tự thêm cho thói quen tự tạo (vẽ lại mỗi lần refreshUi). */
+    private final List<View> customCards = new ArrayList<>();
+    private final Map<Integer, StreakStore.CustomHabit> customByIdx = new HashMap<>();
+    private LinearLayout challengeList;
+
     private StreakStore store;
 
     private TextView tvDay, tvStreakCurrent, tvStreakBest, tvTodayProgress, tvStreakNote, btnCheckIn;
@@ -84,6 +93,8 @@ public class StreakActivity extends AppCompatActivity {
         btnCheckIn = findViewById(R.id.btnCheckIn);
         llBadges = findViewById(R.id.llBadges);
         hsvBadges = findViewById(R.id.hsvBadges);
+        // Khung chứa các thẻ thử thách (con duy nhất của ScrollView): thẻ cho thói quen tự tạo được thêm vào cuối
+        challengeList = (LinearLayout) ((android.widget.ScrollView) findViewById(R.id.scrollChallenges)).getChildAt(0);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.rootStreak), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -115,7 +126,8 @@ public class StreakActivity extends AppCompatActivity {
             View tile = (View) findViewById(dayIds[i]).getParent().getParent();
             tile.setOnClickListener(v -> onDayClicked(index));
         }
-        btnCheckIn.setOnClickListener(v -> checkInToday());
+        btnCheckIn.setOnClickListener(v -> Toast.makeText(this,
+                "Check-in tự động khi bạn đăng nhập mỗi ngày", Toast.LENGTH_SHORT).show());
 
         // Công cụ thử nghiệm: nhấn giữ chữ "Day"
         tvDay.setOnLongClickListener(v -> {
@@ -127,7 +139,12 @@ public class StreakActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // Tự động check-in: chỉ cần đăng nhập và mở app trong ngày là được tính, không cần bấm nút.
+        boolean fresh = store.hasUser() && store.checkInToday(StreakStore.today());
         refreshUi(); // tính lại ngày giờ mỗi lần quay lại (kể cả qua nửa đêm / sang tuần mới)
+        if (fresh) {
+            showCongrats();
+        }
     }
 
     private void goHome() {
@@ -146,7 +163,7 @@ public class StreakActivity extends AppCompatActivity {
         StreakStore.DayState st = StreakStore.dayState(days, day, today, store.getStartDay());
         switch (st) {
             case TODAY_OPEN:
-                checkInToday();
+                Toast.makeText(this, "Hãy đăng nhập để được check-in tự động", Toast.LENGTH_SHORT).show();
                 break;
             case CHECKED:
                 Toast.makeText(this, "Ngày này bạn đã check-in rồi", Toast.LENGTH_SHORT).show();
@@ -162,18 +179,9 @@ public class StreakActivity extends AppCompatActivity {
         }
     }
 
-    private void checkInToday() {
-        long today = StreakStore.today();
-        if (!store.hasUser()) {
-            Toast.makeText(this, "Bạn cần đăng nhập để check-in", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (!store.checkInToday(today)) {
-            Toast.makeText(this, "Hôm nay bạn đã check-in rồi", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        refreshUi();
-        int streak = StreakStore.currentStreak(store.getDays(), today);
+    /** Mở màn chúc mừng với số "Day" hiện tại (gọi sau lần check-in tự động đầu tiên trong ngày). */
+    private void showCongrats() {
+        int streak = StreakStore.currentStreak(store.getDays(), StreakStore.today());
         Intent intent = new Intent(this, CongratulationActivity.class);
         intent.putExtra(CongratulationActivity.EXTRA_DAY, Math.max(1, streak));
         startActivity(intent);
@@ -219,11 +227,9 @@ public class StreakActivity extends AppCompatActivity {
 
         String note;
         if (doneToday) {
-            note = "Bạn đã check-in hôm nay. Hẹn gặp lại vào ngày mai!";
-        } else if (current > 0) {
-            note = "Hôm nay chưa check-in: hãy check-in trước 24h để giữ chuỗi " + current + " ngày.";
+            note = "Đã tự động check-in khi bạn đăng nhập hôm nay. Hẹn gặp lại vào ngày mai!";
         } else {
-            note = "Hãy check-in hôm nay để bắt đầu chuỗi ngày của bạn.";
+            note = "Đăng nhập mỗi ngày, hệ thống tự check-in và giữ chuỗi cho bạn.";
         }
         tvStreakNote.setText(note + "\nHôm nay: " + StreakStore.weekdayLabel(today) + ", " + StreakStore.format(today));
         styleCheckInButton(doneToday);
@@ -241,12 +247,12 @@ public class StreakActivity extends AppCompatActivity {
 
     private void styleCheckInButton(boolean done) {
         if (done) {
-            btnCheckIn.setText("Đã check-in hôm nay");
+            btnCheckIn.setText("Đã tự động check-in hôm nay");
             btnCheckIn.setTextColor(0xFF4A5A38);
             btnCheckIn.setBackground(pill(0xFFE4EBCB, 20, 0));
             btnCheckIn.setEnabled(false);
         } else {
-            btnCheckIn.setText("Check-in hôm nay");
+            btnCheckIn.setText("Đăng nhập để check-in tự động");
             btnCheckIn.setTextColor(WHITE);
             btnCheckIn.setBackground(pill(PRIMARY, 20, 0));
             btnCheckIn.setEnabled(true);
@@ -317,7 +323,99 @@ public class StreakActivity extends AppCompatActivity {
             }
             findViewById(chalLock[i]).setVisibility(store.isUnlocked(i) ? View.INVISIBLE : View.VISIBLE);
         }
+        bindCustomChallenges(fresh, today);
         return fresh;
+    }
+
+    /** Mỗi thói quen tự tạo ở màn Thói quen = một thẻ thử thách ở cuối danh sách (tự thêm / tự bớt khi tạo / xóa). */
+    private void bindCustomChallenges(List<Integer> fresh, long today) {
+        for (View v : customCards) {
+            challengeList.removeView(v);
+        }
+        customCards.clear();
+        customByIdx.clear();
+        for (StreakStore.CustomHabit h : store.getCustomHabits()) {
+            int idx = h.badgeIndex();
+            customByIdx.put(idx, h);
+            int progress = Math.min(store.challengeStreak(h.key, today), CUSTOM_GOAL);
+            if (progress >= CUSTOM_GOAL && store.unlock(idx)) {
+                fresh.add(idx);
+            }
+            View card = makeChallengeCard(h.title, progress, store.isUnlocked(idx));
+            challengeList.addView(card);
+            customCards.add(card);
+        }
+    }
+
+    /** Thẻ thử thách vẽ bằng code, cùng kiểu với các thẻ trong XML. */
+    private View makeChallengeCard(String title, int progress, boolean unlocked) {
+        MaterialCardView card = new MaterialCardView(this);
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        cardLp.bottomMargin = dp(10);
+        card.setLayoutParams(cardLp);
+        card.setCardBackgroundColor(ContextCompat.getColor(this, R.color.green_card));
+        card.setRadius(dp(12));
+        card.setCardElevation(0);
+        card.setStrokeColor(ContextCompat.getColor(this, R.color.green_card_stroke));
+        card.setStrokeWidth(dp(1));
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(dp(12), dp(12), dp(12), dp(12));
+        card.addView(col, new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT));
+
+        int green = ContextCompat.getColor(this, R.color.green_dark);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        col.addView(row, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        TextView name = new TextView(this);
+        name.setText(title);
+        name.setTextColor(green);
+        name.setTextSize(12);
+        name.setTypeface(null, android.graphics.Typeface.BOLD);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.setMaxWidth(dp(170));
+        row.addView(name);
+
+        TextView goalText = new TextView(this);
+        goalText.setText(" (" + CUSTOM_GOAL + " ngày)");
+        goalText.setTextColor(green);
+        goalText.setTextSize(12);
+        row.addView(goalText, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView count = new TextView(this);
+        count.setText(progress + "/" + CUSTOM_GOAL);
+        count.setTextColor(green);
+        count.setTextSize(11);
+        row.addView(count);
+
+        ImageView lock = new ImageView(this);
+        lock.setImageResource(R.drawable.ic_lock);
+        lock.setContentDescription("Chưa mở khóa");
+        lock.setVisibility(unlocked ? View.INVISIBLE : View.VISIBLE);
+        LinearLayout.LayoutParams lockLp = new LinearLayout.LayoutParams(dp(14), dp(14));
+        lockLp.setMarginStart(dp(4));
+        row.addView(lock, lockLp);
+
+        LinearProgressIndicator bar = new LinearProgressIndicator(this);
+        bar.setMax(CUSTOM_GOAL);
+        bar.setProgress(progress);
+        bar.setIndicatorColor(green);
+        bar.setTrackColor(WHITE);
+        bar.setTrackCornerRadius(dp(5));
+        bar.setTrackThickness(dp(10));
+        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        barLp.topMargin = dp(8);
+        col.addView(bar, barLp);
+        return card;
     }
 
     private int challengeProgress(int i, int bestStreak) {
@@ -328,12 +426,18 @@ public class StreakActivity extends AppCompatActivity {
     }
 
     private int goalOf(int i) {
+        if (customByIdx.containsKey(i)) {
+            return CUSTOM_GOAL;
+        }
         return i == STARTER ? STARTER_GOAL : chalGoal[i];
     }
 
     private String challengeName(int i) {
         if (i == STARTER) {
             return STARTER_NAME;
+        }
+        if (customByIdx.containsKey(i)) {
+            return customByIdx.get(i).title;
         }
         return ((TextView) findViewById(chalName[i])).getText().toString();
     }
@@ -356,7 +460,7 @@ public class StreakActivity extends AppCompatActivity {
         List<Integer> list = store.getUnlockedIndexes();
         if (list.isEmpty()) {
             TextView empty = new TextView(this);
-            empty.setText("Chưa có huy hiệu nào.\nCheck-in hôm nay để nhận huy hiệu đầu tiên.");
+            empty.setText("Chưa có huy hiệu nào.\nĐăng nhập hôm nay để nhận huy hiệu đầu tiên.");
             empty.setTextColor(0xFF6B7A55);
             empty.setTextSize(12);
             empty.setGravity(Gravity.CENTER_VERTICAL);
@@ -365,8 +469,10 @@ public class StreakActivity extends AppCompatActivity {
             return;
         }
         for (int idx : list) {
-            if (idx >= chalCount.length && idx != STARTER) {
-                continue; // huy hiệu của thử thách đã bỏ (thiền, tập luyện)
+            boolean valid = idx == STARTER || (idx >= 0 && idx < chalCount.length)
+                    || customByIdx.containsKey(idx);
+            if (!valid) {
+                continue; // huy hiệu của thử thách đã bỏ / thói quen đã xóa
             }
             llBadges.addView(makeBadge(idx));
         }
