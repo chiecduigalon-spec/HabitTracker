@@ -26,16 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Màn Streak.
- *  - Bảng tuần T2..CN lấy theo ngày giờ thật của máy. Hết Chủ nhật, sang tuần mới bảng tự trắng lại.
- *  - Mỗi ngày check-in tối đa 1 lần, chỉ check-in được ngày HÔM NAY.
- *    Ngày đã qua mà quên check-in = "bỏ qua": không bấm bù được và không được cộng chuỗi.
- *  - Streak = số ngày check-in liên tiếp. Quên một ngày thì chuỗi về 0. Tài khoản mới bắt đầu từ 0.
- *  - Thử thách: thanh màu đầy theo mục tiêu; đạt mục tiêu thì báo hoàn thành và thêm huy hiệu vào bảng huy hiệu.
- *
- * Dữ liệu: StreakStore (tạm lưu trong máy). TODO(DB): đổi nơi lưu trong StreakStore khi có CSDL.
- */
+
 public class StreakActivity extends AppCompatActivity {
 
     private static final int PRIMARY = 0xFF3F6212;
@@ -46,26 +37,26 @@ public class StreakActivity extends AppCompatActivity {
     private final int[] dayIds = {R.id.imgDay1, R.id.imgDay2, R.id.imgDay3, R.id.imgDay4,
             R.id.imgDay5, R.id.imgDay6, R.id.imgDay7};
 
-    // ---- 7 thử thách
+    // ---- 5 thử thách: kỉ lục, uống nước, đọc sách, ngủ sớm, đi bộ
     private final int[] chalName = {R.id.tvChalName1, R.id.tvChalName2, R.id.tvChalName3,
-            R.id.tvChalName4, R.id.tvChalName5, R.id.tvChalName6, R.id.tvChalName7};
+            R.id.tvChalName4, R.id.tvChalName5};
     private final int[] chalCount = {R.id.tvChalCount1, R.id.tvChalCount2, R.id.tvChalCount3,
-            R.id.tvChalCount4, R.id.tvChalCount5, R.id.tvChalCount6, R.id.tvChalCount7};
+            R.id.tvChalCount4, R.id.tvChalCount5};
     private final int[] chalBar = {R.id.pbChal1, R.id.pbChal2, R.id.pbChal3, R.id.pbChal4,
-            R.id.pbChal5, R.id.pbChal6, R.id.pbChal7};
+            R.id.pbChal5};
     private final int[] chalLock = {R.id.imgChalLock1, R.id.imgChalLock2, R.id.imgChalLock3,
-            R.id.imgChalLock4, R.id.imgChalLock5, R.id.imgChalLock6, R.id.imgChalLock7};
+            R.id.imgChalLock4, R.id.imgChalLock5};
     /** Mục tiêu (số ngày) của từng thử thách. */
-    private final int[] chalGoal = {20, 10, 7, 5, 10, 5, 7};
+    private final int[] chalGoal = {20, 10, 7, 5, 10};
     /** Huy hiệu mở đầu: chỉ cần check-in 1 ngày. Không có thẻ thử thách, chỉ số = 7. */
     private static final int STARTER = 7;
     private static final String STARTER_NAME = "Khởi đầu suôn sẻ";
     private static final int STARTER_GOAL = 1;
     /**
      * Khóa thử thách: null = chuỗi check-in dài nhất (thử thách kỉ lục); còn lại = số ngày hoàn thành
-     * thói quen đó. Tiến độ = chuỗi ngày liên tiếp hoàn thành thói quen đó (ghi từ màn thói quen qua StreakStore.setChallengeDay).
+     * thói quen đó. Tiến độ = chuỗi ngày liên tiếp hoàn thành thói quen đó (StreakStore lấy từ màn Thói quen / CSDL).
      */
-    private final String[] chalHabit = {null, "water", "book", "sleep", "walk", "meditate", "workout"};
+    private final String[] chalHabit = {null, "water", "book", "sleep", "walk"};
     /** Ảnh huy hiệu cho từng thử thách (có 5 ảnh, dùng lại theo vòng). */
     private final int[] badgeImg = {R.drawable.huy_hieu_1, R.drawable.huy_hieu_2, R.drawable.huy_hieu_4,
             R.drawable.huy_hieu_5, R.drawable.huy_hieu_1, R.drawable.huy_hieu_2, R.drawable.huy_hieu_4,
@@ -111,6 +102,8 @@ public class StreakActivity extends AppCompatActivity {
         // Thanh navbar dưới (dùng NavHelper của nhóm)
         NavHelper.bind(this, R.id.navHabit, MainHabitActivity.class, true);
         NavHelper.bind(this, R.id.nav_statistics, StatisticsActivity.class, true);
+        NavHelper.bind(this, R.id.navAi, MainAiActivity.class, true);
+        NavHelper.bind(this, R.id.navProfile, AccountActivity.class, false);
         NavHelper.bind(this, R.id.btnCenterCapy, MainActivity.class, true);
 
         findViewById(R.id.btnBell).setOnClickListener(v ->
@@ -171,6 +164,10 @@ public class StreakActivity extends AppCompatActivity {
 
     private void checkInToday() {
         long today = StreakStore.today();
+        if (!store.hasUser()) {
+            Toast.makeText(this, "Bạn cần đăng nhập để check-in", Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (!store.checkInToday(today)) {
             Toast.makeText(this, "Hôm nay bạn đã check-in rồi", Toast.LENGTH_SHORT).show();
             return;
@@ -186,16 +183,16 @@ public class StreakActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Công cụ thử nghiệm")
                 .setItems(new String[]{
-                        "Nạp mẫu: chuỗi 12 ngày + tiến độ thử thách",
-                        "Nạp mẫu: chuỗi 19 ngày (check-in 1 lần nữa để mở huy hiệu kỉ lục)",
-                        "Xóa tất cả (như tài khoản mới)"}, (d, which) -> {
+                        "Nạp mẫu: chuỗi check-in 12 ngày (kết thúc hôm qua)",
+                        "Nạp mẫu: chuỗi check-in 19 ngày (check-in 1 lần nữa để mở huy hiệu kỉ lục)",
+                        "Xóa check-in và huy hiệu (như tài khoản mới)"}, (d, which) -> {
                     long today = StreakStore.today();
                     if (which == 0) {
-                        store.loadDemo(today, 12, true, chalHabit);
+                        store.loadDemo(today, 12);
                     } else if (which == 1) {
-                        store.loadDemo(today, 19, false, chalHabit);
+                        store.loadDemo(today, 19);
                     } else {
-                        store.clearAll(today);
+                        store.clearAll();
                     }
                     refreshUi();
                 })
@@ -327,7 +324,7 @@ public class StreakActivity extends AppCompatActivity {
         if (chalHabit[i] == null) {
             return bestStreak; // thử thách kỉ lục: chuỗi check-in dài nhất
         }
-        return store.challengeStreak(chalHabit[i], StreakStore.today()); // chuỗi của thói quen đó. TODO(DB)
+        return store.challengeStreak(chalHabit[i], StreakStore.today()); // chuỗi của thói quen đó (từ CSDL)
     }
 
     private int goalOf(int i) {
@@ -368,6 +365,9 @@ public class StreakActivity extends AppCompatActivity {
             return;
         }
         for (int idx : list) {
+            if (idx >= chalCount.length && idx != STARTER) {
+                continue; // huy hiệu của thử thách đã bỏ (thiền, tập luyện)
+            }
             llBadges.addView(makeBadge(idx));
         }
     }

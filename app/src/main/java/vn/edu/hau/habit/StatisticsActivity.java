@@ -16,6 +16,13 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 public class StatisticsActivity extends AppCompatActivity {
 
@@ -25,61 +32,29 @@ public class StatisticsActivity extends AppCompatActivity {
     private static final int DARK = 0xFF2B4A10;
     private static final int PRIMARY = 0xFF3F6212;
     private static final int BAR = 0xFF5B8A2C;
-    // Màu cột tuần như thiết kế: T2,T3,T4,T6,CN đậm; T5 nhạt; T7 nhạt nhất
-    private static final int[] WEEK_COLORS = {0xFF6F9A3F, 0xFF6F9A3F, 0xFF6F9A3F, 0xFFA7C375, 0xFF6F9A3F, 0xFFC7DC9A, 0xFF6F9A3F};
+    private static final int BAR_DAY = 0xFF6F9A3F;
     private static final int MUTED = 0xFF4A5A38;
     private static final int WHITE = 0xFFFFFFFF;
 
     private static final String[] DAYS = {"T2", "T3", "T4", "T5", "T6", "T7", "CN"};
     private static final String[] WEEKS = {"Tuần 1", "Tuần 2", "Tuần 3", "Tuần 4"};
-    private static final String[] CAT_NAMES = {"", "Nước", "Giấc ngủ", "Tập luyện", "Đọc sách", "Đi bộ", "Thiền"};
+    private static final String[] CAT_NAMES = {"", "Nước", "Giấc ngủ", "Đọc sách", "Đi bộ"};
+    /** Khóa dữ liệu theo thứ tự chip: 0 Tất cả, 1 Nước, 2 Ngủ, 3 Đọc sách, 4 Đi bộ. */
+    private static final String[] KEYS = {null, "water", "sleep", "book", "walk"};
+    private static final String[] ALL_KEYS = {"checkin", "water", "sleep", "book", "walk"};
 
-    // ---- Dữ liệu mẫu: tổng quan ----
-    private static final int[] WEEK_RATE = {30, 90, 55, 80, 45, 62, 98};
-    private static final int[][] MONTH_RATE = {
-            {20, 50, 90, 35, 60, 30, 12},
-            {8, 35, 50, 60, 100, 25, 15},
-            {10, 60, 95, 45, 30, 20, 10},
-            {40, 55, 85, 100, 45, 30, 20}};
-    private static final String[] HABITS = {"Uống nước", "Đi ngủ", "Luyện tập", "Làm việc"};
-    private static final int[][] WEEK_HEAT = {
-            {3, 1, 2, 1, 2, 2, 4},
-            {2, 0, 2, 1, 2, 2, 3},
-            {3, 2, 0, 1, 2, 1, 2},
-            {2, 2, 2, 2, 2, 1, 3}};
-    private static final int[] MONTH_HEAT = {
-            1, 1, 1, 4, 1, 1, 1,
-            1, 1, 1, 1, 1, 3, 1,
-            3, 3, 1, 0, 1, 1, 1,
-            1, 1, 1, 1, 1, 1, 1,
-            1, 1, 4};
-
-    /** Dữ liệu một màn chi tiết. */
-    private static class Detail {
-        final String avgTitle, avg, unit, goal, today, chartTitle, historyTitle;
-        final String[] labels, valueLabels, histLeft, histRight;
-        final int[] values;
-
-        Detail(String avgTitle, String avg, String unit, String goal, String today,
-               String chartTitle, String[] labels, int[] values, String[] valueLabels,
-               String historyTitle, String[] histLeft, String[] histRight) {
-            this.avgTitle = avgTitle;
-            this.avg = avg;
-            this.unit = unit;
-            this.goal = goal;
-            this.today = today;
-            this.chartTitle = chartTitle;
-            this.labels = labels;
-            this.values = values;
-            this.valueLabels = valueLabels;
-            this.historyTitle = historyTitle;
-            this.histLeft = histLeft;
-            this.histRight = histRight;
+    private static String nameOf(String key) {
+        switch (key) {
+            case "water": return "Uống nước";
+            case "sleep": return "Đi ngủ";
+            case "book": return "Đọc sách";
+            case "walk": return "Đi bộ";
+            default: return "Check-in";
         }
     }
 
     private boolean month = false; // false = Tuần, true = Tháng
-    private int category = 0;      // 0 Tất cả, 1 Nước, 2 Ngủ, 3 Tập luyện, 4 Đọc sách, 5 Đi bộ, 6 Thiền
+    private int category = 0;
 
     private TextView tvTitle, tabWeek, tabMonth;
     private TextView[] chips;
@@ -89,6 +64,15 @@ public class StatisticsActivity extends AppCompatActivity {
             tvDetailChartTitle, tvHistoryTitle;
     private ScrollView scrollSheet;
     private TextView tvOverviewAvg, tvOverviewCaption, tvOverviewDelta, tvOverviewBest;
+
+    // ---- dữ liệu đã nạp
+    private StreakStore store;
+    private long today;
+    private long startDay;
+    private final Map<String, Set<Long>> data = new HashMap<>();
+    private final List<String> overviewKeys = new ArrayList<>();
+    private boolean anyData;
+
 
     /** Về màn chính: nếu màn chính còn trong ngăn xếp thì dùng lại, đã bị đóng thì mở mới. */
     private void goHome() {
@@ -103,6 +87,7 @@ public class StatisticsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_statistics);
+        store = StreakStore.get(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.rootStats), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -115,9 +100,8 @@ public class StatisticsActivity extends AppCompatActivity {
         tabMonth = findViewById(R.id.tabMonth);
         // Thứ tự phải khớp với category: 0..6
         chips = new TextView[]{findViewById(R.id.chipAll), findViewById(R.id.chipWater),
-                findViewById(R.id.chipSleep), findViewById(R.id.chipWorkout),
-                findViewById(R.id.chipBook), findViewById(R.id.chipWalk),
-                findViewById(R.id.chipMeditate)};
+                findViewById(R.id.chipSleep), findViewById(R.id.chipBook),
+                findViewById(R.id.chipWalk)};
         sectionOverview = findViewById(R.id.sectionOverview);
         sectionDetail = findViewById(R.id.sectionDetail);
         chartOverview = findViewById(R.id.chartOverview);
@@ -149,7 +133,7 @@ public class StatisticsActivity extends AppCompatActivity {
             }
         });
 
-        // Thanh navbar dưới (dùng NavHelper của nhóm). Tab thống kê đang chọn nên không cần gắn.
+        // Thanh navbar dưới (dùng NavHelper của nhóm)
         NavHelper.bind(this, R.id.navHabit, MainHabitActivity.class, true);
         NavHelper.bind(this, R.id.navAi, MainAiActivity.class, true);
         NavHelper.bind(this, R.id.nav_statistics, StatisticsActivity.class, false);
@@ -158,27 +142,117 @@ public class StatisticsActivity extends AppCompatActivity {
 
         tabWeek.setOnClickListener(v -> {
             month = false;
-            render();
+            render(true);
         });
         tabMonth.setOnClickListener(v -> {
             month = true;
-            render();
+            render(true);
         });
         for (int i = 0; i < chips.length; i++) {
             final int index = i;
             chips[i].setOnClickListener(v -> {
                 category = index;
-                render();
+                render(true);
             });
         }
 
         buildLegend();
-        render();
+        render(true);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        render(false); // nạp lại số liệu mới nhất khi quay lại từ màn Streak / Thói quen
+    }
+
+    // ------------------------------------------------------------------ dữ liệu
+
+    /** Nạp số liệu từ CSDL / màn Thói quen (qua StreakStore). Gọi lại mỗi lần vẽ để luôn mới nhất. */
+    private void loadData() {
+        today = StreakStore.today();
+        startDay = store.getStartDay();
+        data.clear();
+        overviewKeys.clear();
+        int total = 0;
+        for (String k : ALL_KEYS) {
+            Set<Long> s = store.getHabitDays(k);
+            data.put(k, s);
+            total += s.size();
+            overviewKeys.add(k);
+        }
+        anyData = total > 0;
+    }
+
+    private boolean isChecked(String key, long day) {
+        return data.get(key).contains(day);
+    }
+
+    /** Ngày có tính vào thống kê: không phải tương lai và không trước ngày bắt đầu (trừ khi có ghi nhận). */
+    private boolean counted(long day) {
+        if (day > today) {
+            return false;
+        }
+        if (day >= startDay) {
+            return true;
+        }
+        for (String k : ALL_KEYS) {
+            if (data.get(k).contains(day)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Tỉ lệ hoàn thành tổng quan của một ngày (0..100), -1 nếu ngày đó không có dữ liệu. */
+    private int dayRate(long day) {
+        if (!counted(day) || overviewKeys.isEmpty()) {
+            return -1;
+        }
+        int done = 0;
+        int need = 0;
+        for (String k : overviewKeys) {
+            need++;
+            if (isChecked(k, day)) {
+                done++;
+            }
+        }
+        return need == 0 ? -1 : done * 100 / need;
+    }
+
+    /** Trung bình tỉ lệ các ngày có dữ liệu trong [from, to]; -1 nếu không có ngày nào. */
+    private int avgRate(long from, long to) {
+        int sum = 0;
+        int n = 0;
+        for (long d = from; d <= to; d++) {
+            int r = dayRate(d);
+            if (r >= 0) {
+                sum += r;
+                n++;
+            }
+        }
+        return n == 0 ? -1 : sum / n;
+    }
+
+    /** Tỉ lệ ngày hoàn thành của một thói quen trong [from, to]; -1 nếu chưa có ngày nào tính. */
+    private int habitRate(String key, long from, long to) {
+        int done = 0;
+        int n = 0;
+        for (long d = from; d <= to; d++) {
+            if (counted(d)) {
+                n++;
+                if (isChecked(key, d)) {
+                    done++;
+                }
+            }
+        }
+        return n == 0 ? -1 : done * 100 / n;
     }
 
     // ------------------------------------------------------------------ render
 
-    private void render() {
+    private void render(boolean resetScroll) {
+        loadData();
         tvTitle.setText(category == 0 ? "Thống kê" : "Thống kê - " + CAT_NAMES[category]);
 
         styleTab(tabWeek, !month);
@@ -193,9 +267,11 @@ public class StatisticsActivity extends AppCompatActivity {
         if (overview) {
             renderOverview();
         } else {
-            renderDetail(getDetail());
+            renderDetail();
         }
-        scrollSheet.scrollTo(0, 0);
+        if (resetScroll) {
+            scrollSheet.scrollTo(0, 0);
+        }
     }
 
     private void styleTab(TextView tab, boolean selected) {
@@ -208,195 +284,301 @@ public class StatisticsActivity extends AppCompatActivity {
         chip.setTextColor(selected ? WHITE : DARK);
     }
 
+    // ---- khoảng thời gian
+
+    private long weekStart() {
+        return StreakStore.mondayOf(today);
+    }
+
+    private int dayOfMonth() {
+        return Calendar.getInstance().get(Calendar.DAY_OF_MONTH);
+    }
+
+    private long monthStart() {
+        return today - (dayOfMonth() - 1);
+    }
+
+    private int daysInMonth() {
+        return Calendar.getInstance().getActualMaximum(Calendar.DAY_OF_MONTH);
+    }
+
+    private int prevMonthDays() {
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.DAY_OF_MONTH, 1);
+        c.add(Calendar.MONTH, -1);
+        return c.getActualMaximum(Calendar.DAY_OF_MONTH);
+    }
+
+    private static String deltaText(int cur, int prev, String unitName) {
+        if (cur < 0) {
+            return "";
+        }
+        if (prev < 0) {
+            return "Chưa có dữ liệu " + unitName + " trước";
+        }
+        int diff = cur - prev;
+        return (diff >= 0 ? "↑ " : "↓ ") + Math.abs(diff) + "% so với " + unitName + " trước";
+    }
+
+    // ---- tổng quan
+
     private void renderOverview() {
         chartOverview.removeAllViews();
         heatContainer.removeAllViews();
+        long ws = weekStart();
+        long ms = monthStart();
+
         if (!month) {
-            int sum = 0, best = 0;
+            int[] rates = new int[7];
+            int best = -1;
             for (int i = 0; i < 7; i++) {
-                sum += WEEK_RATE[i];
-                if (WEEK_RATE[i] > WEEK_RATE[best]) {
+                rates[i] = dayRate(ws + i);
+                if (rates[i] > 0 && (best < 0 || rates[i] > rates[best])) {
                     best = i;
                 }
-                // Số % nằm trên đầu mỗi cột
-                addBarColumn(chartOverview, DAYS[i], WEEK_RATE[i] + "%",
-                        WEEK_RATE[i] * 110 / 100, WEEK_COLORS[i], 8);
+                int r = rates[i];
+                addBarColumn(chartOverview, DAYS[i], r < 0 ? null : r + "%",
+                        r < 0 ? 4 : Math.max(r * 110 / 100, 4), r < 0 ? LEVEL_COLORS[0] : BAR_DAY, 8);
             }
-            tvOverviewAvg.setText(sum / 7 + "%");
-            tvOverviewCaption.setText("Hoàn thành trung bình tuần này");
-            tvOverviewDelta.setText("↑ 8% so với tuần trước"); // dữ liệu mẫu
-            tvOverviewBest.setText("Ngày tốt nhất: " + DAYS[best] + " (" + WEEK_RATE[best] + "%)");
-            buildWeekHeat();
+            int cur = avgRate(ws, ws + 6);
+            int prev = avgRate(ws - 7, ws - 1);
+            fillOverviewTexts(cur, "Hoàn thành trung bình tuần này", deltaText(cur, prev, "tuần"),
+                    best < 0 ? "" : "Ngày tốt nhất: " + DAYS[best] + " (" + rates[best] + "%)");
+            buildWeekHeat(ws);
         } else {
-            int sum = 0, count = 0, bestWeek = 0, bestAvg = -1;
+            int bestWeek = -1;
+            int bestAvg = -1;
             for (int w = 0; w < 4; w++) {
-                int ws = 0;
-                for (int v : MONTH_RATE[w]) {
-                    ws += v;
+                int[] vals = new int[7];
+                for (int i = 0; i < 7; i++) {
+                    vals[i] = Math.max(0, dayRate(ms + w * 7 + i));
                 }
-                sum += ws;
-                count += MONTH_RATE[w].length;
-                if (ws / MONTH_RATE[w].length > bestAvg) {
-                    bestAvg = ws / MONTH_RATE[w].length;
+                int a = avgRate(ms + w * 7, ms + w * 7 + 6);
+                if (a > 0 && a > bestAvg) {
+                    bestAvg = a;
                     bestWeek = w;
                 }
-                addGroupColumn(chartOverview, WEEKS[w], MONTH_RATE[w]);
+                addGroupColumn(chartOverview, WEEKS[w], vals);
             }
-            tvOverviewAvg.setText(sum / count + "%");
-            tvOverviewCaption.setText("Hoàn thành trung bình tháng này");
-            tvOverviewDelta.setText("↑ 5% so với tháng trước"); // dữ liệu mẫu
-            tvOverviewBest.setText("Tuần tốt nhất: " + WEEKS[bestWeek] + " (" + bestAvg + "%)");
-            buildMonthHeat();
+            int cur = avgRate(ms, ms + daysInMonth() - 1);
+            int prev = avgRate(ms - prevMonthDays(), ms - 1);
+            fillOverviewTexts(cur, "Hoàn thành trung bình tháng này", deltaText(cur, prev, "tháng"),
+                    bestWeek < 0 ? "" : "Tuần tốt nhất: " + WEEKS[bestWeek] + " (" + bestAvg + "%)");
+            buildMonthHeat(ms);
         }
     }
 
-    private void renderDetail(Detail d) {
-        tvDetailAvgTitle.setText(d.avgTitle);
-        tvDetailAvg.setText(d.avg);
-        tvDetailUnit.setText(d.unit);
-        tvDetailGoal.setText(d.goal);
-        tvDetailToday.setText(d.today);
-        tvDetailChartTitle.setText(d.chartTitle);
-        tvHistoryTitle.setText(d.historyTitle);
-
-        int max = 1;
-        for (int v : d.values) {
-            max = Math.max(max, v);
+    private void fillOverviewTexts(int cur, String caption, String delta, String best) {
+        if (!anyData || cur < 0) {
+            tvOverviewAvg.setText("--");
+            tvOverviewCaption.setText("Chưa có dữ liệu. Hãy check-in ở màn Streak hoặc hoàn thành thói quen.");
+            tvOverviewDelta.setVisibility(View.GONE);
+            tvOverviewBest.setText("");
+            return;
         }
+        tvOverviewAvg.setText(cur + "%");
+        tvOverviewCaption.setText(caption);
+        tvOverviewDelta.setText(delta);
+        tvOverviewDelta.setVisibility(delta.isEmpty() ? View.GONE : View.VISIBLE);
+        tvOverviewBest.setText(best);
+    }
+
+    // ---- chi tiết từng thói quen
+
+    private void renderDetail() {
+        String key = KEYS[category];
+        String name = CAT_NAMES[category];
+        if (renderAmountDetail(key, name)) {
+            return;
+        }
+        Set<Long> set = data.get(key);
+        long ws = weekStart();
+        long ms = monthStart();
+        boolean noData = set.isEmpty();
+
+        tvDetailAvgTitle.setText("Tỉ lệ hoàn thành " + name.toLowerCase());
+        tvHistoryTitle.setText("Lịch sử " + name.toLowerCase());
         chartDetail.removeAllViews();
-        for (int i = 0; i < d.values.length; i++) {
-            int h = d.values[i] * 160 / max;
-            int side = d.values.length <= 4 ? 20 : 8; // ít cột thì thanh mảnh lại
-            addBarColumn(chartDetail, d.labels[i], d.valueLabels[i], Math.max(h, 4), BAR, side);
+        historyContainer.removeAllViews();
+
+        int rate;
+        if (!month) {
+            rate = habitRate(key, ws, ws + 6);
+            tvDetailChartTitle.setText(name + " theo ngày (Tuần này)");
+            for (int i = 0; i < 7; i++) {
+                long d = ws + i;
+                boolean counted = counted(d);
+                boolean done = isChecked(key, d);
+                addBarColumn(chartDetail, DAYS[i], !counted ? null : (done ? "✓" : "—"),
+                        done ? 160 : 4, done ? BAR : LEVEL_COLORS[0], 8);
+            }
+        } else {
+            rate = habitRate(key, ms, ms + daysInMonth() - 1);
+            tvDetailChartTitle.setText(name + " theo tuần (Tháng này)");
+            for (int w = 0; w < 4; w++) {
+                int done = 0;
+                for (int i = 0; i < 7; i++) {
+                    if (isChecked(key, ms + w * 7 + i) && counted(ms + w * 7 + i)) {
+                        done++;
+                    }
+                }
+                addBarColumn(chartDetail, WEEKS[w], done + "/7",
+                        Math.max(done * 160 / 7, 4), BAR, 20);
+            }
         }
 
-        historyContainer.removeAllViews();
-        for (int i = 0; i < d.histLeft.length; i++) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            rp.topMargin = dp(12);
-            TextView left = text(d.histLeft[i], 12, MUTED, false);
-            TextView right = text(d.histRight[i], 12, DARK, true);
-            row.addView(left, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            row.addView(right);
-            historyContainer.addView(row, rp);
+        if (noData || rate < 0) {
+            tvDetailAvg.setText("--");
+            tvDetailUnit.setText("");
+            tvDetailGoal.setText("");
+            tvDetailToday.setText("Chưa có dữ liệu cho thói quen này.");
+        } else {
+            tvDetailAvg.setText(String.valueOf(rate));
+            tvDetailUnit.setText(month ? "% số ngày trong tháng" : "% số ngày trong tuần");
+            tvDetailGoal.setText("Streak: " + StreakStore.currentStreak(set, today) + " ngày");
+            tvDetailToday.setText(isChecked(key, today)
+                    ? "Hôm nay: đã hoàn thành ✓" : "Hôm nay: chưa hoàn thành");
+        }
+
+        // Lịch sử: 5 lần hoàn thành gần nhất
+        List<Long> recent = new ArrayList<>(new TreeSet<>(set));
+        java.util.Collections.reverse(recent);
+        int n = Math.min(5, recent.size());
+        if (n == 0) {
+            addHistoryRow("Chưa có lần hoàn thành nào", "");
+        }
+        for (int i = 0; i < n; i++) {
+            long d = recent.get(i);
+            String left = d == today ? "Hôm nay" : d == today - 1 ? "Hôm qua"
+                    : StreakStore.weekdayLabel(d) + ", " + StreakStore.format(d);
+            addHistoryRow(left, "Đã hoàn thành");
         }
     }
 
-    // ------------------------------------------------------------------ dữ liệu mẫu chi tiết
+    /** Số có dấu chấm ngăn nghìn: 2200 -> "2.200". */
+    private static String fmt(long v) {
+        return String.format(java.util.Locale.GERMANY, "%,d", v);
+    }
 
-    private Detail getDetail() {
-        if (category == 1) { // Uống nước
-            if (!month) {
-                return new Detail("Lượng nước trung bình", "1.850", "ml/ngày", "92% mục tiêu",
-                        "Hôm nay: 1.200 / 2.000 ml", "Lượng nước theo ngày (Tuần này)",
-                        DAYS, new int[]{1500, 1800, 1200, 2000, 1750, 1500, 1200},
-                        new String[]{"1.500ml", "1.800ml", "1.200ml", "2.000ml", "1.750ml",
-                                "1.500ml", "1.200ml"},
-                        "Lịch sử uống nước",
-                        new String[]{"Hôm nay", "Hôm qua", "T4"},
-                        new String[]{"5 ly (1.250ml)", "8 ly (2.000ml)", "7 ly (1.750ml)"});
-            }
-            return new Detail("Lượng nước trung bình", "1.780", "ml/ngày", "89% mục tiêu",
-                    "Hôm nay: 1.200 / 2.000 ml", "Lượng nước theo tuần (Tháng này)",
-                    WEEKS, new int[]{1650, 1820, 1900, 1740},
-                    new String[]{"1.650ml", "1.820ml", "1.900ml", "1.740ml"},
-                    "Lịch sử uống nước",
-                    new String[]{"Tuần 4", "Tuần 3", "Tuần 2"},
-                    new String[]{"1.740 ml/ngày", "1.900 ml/ngày", "1.820 ml/ngày"});
+    /** Nhãn ngắn trên cột: 2200 -> "2,2k". */
+    private static String shortNum(long v) {
+        if (v >= 10000) {
+            return (v / 1000) + "k";
         }
-        if (category == 2) { // Đi ngủ
-            if (!month) {
-                return new Detail("Giấc ngủ trung bình", "7,2", "giờ/đêm", "90% mục tiêu",
-                        "Đêm qua: 6,5 / 8 giờ", "Giờ ngủ theo ngày (Tuần này)",
-                        DAYS, new int[]{65, 75, 80, 60, 70, 85, 75},
-                        new String[]{"6,5h", "7,5h", "8h", "6h", "7h", "8,5h", "7,5h"},
-                        "Lịch sử giấc ngủ",
-                        new String[]{"Hôm nay", "Hôm qua", "T4"},
-                        new String[]{"6,5 giờ", "7,5 giờ", "8 giờ"});
-            }
-            return new Detail("Giấc ngủ trung bình", "7,0", "giờ/đêm", "88% mục tiêu",
-                    "Đêm qua: 6,5 / 8 giờ", "Giờ ngủ theo tuần (Tháng này)",
-                    WEEKS, new int[]{70, 72, 68, 74},
-                    new String[]{"7,0h", "7,2h", "6,8h", "7,4h"},
-                    "Lịch sử giấc ngủ",
-                    new String[]{"Tuần 4", "Tuần 3", "Tuần 2"},
-                    new String[]{"7,4 giờ/đêm", "6,8 giờ/đêm", "7,2 giờ/đêm"});
+        if (v >= 1000) {
+            return String.format(java.util.Locale.GERMANY, "%.1fk", v / 1000.0);
         }
-        if (category == 4) { // Đọc sách
-            if (!month) {
-                return new Detail("Thời gian đọc trung bình", "42", "phút/ngày", "84% mục tiêu",
-                        "Hôm nay: 25 / 30 phút", "Thời gian đọc theo ngày (Tuần này)",
-                        DAYS, new int[]{30, 45, 20, 50, 40, 60, 50},
-                        new String[]{"30p", "45p", "20p", "50p", "40p", "60p", "50p"},
-                        "Lịch sử đọc sách",
-                        new String[]{"Hôm nay", "Hôm qua", "T4"},
-                        new String[]{"25 phút", "50 phút", "40 phút"});
-            }
-            return new Detail("Thời gian đọc trung bình", "39", "phút/ngày", "80% mục tiêu",
-                    "Hôm nay: 25 / 30 phút", "Thời gian đọc theo tuần (Tháng này)",
-                    WEEKS, new int[]{36, 40, 42, 38},
-                    new String[]{"36p", "40p", "42p", "38p"},
-                    "Lịch sử đọc sách",
-                    new String[]{"Tuần 4", "Tuần 3", "Tuần 2"},
-                    new String[]{"38 phút/ngày", "42 phút/ngày", "40 phút/ngày"});
+        return String.valueOf(v);
+    }
+
+    /**
+     * Chi tiết có số liệu thật cho Nước / Đọc sách / Đi bộ (lấy từ màn Thói quen): số ml / phút / bước mỗi ngày,
+     * kể cả ngày chưa đạt mục tiêu. Trả về false nếu chưa có số liệu nào (dùng cách hiển thị theo ngày hoàn thành).
+     */
+    private boolean renderAmountDetail(String key, String name) {
+        if (!"water".equals(key) && !"walk".equals(key) && !"book".equals(key)) {
+            return false;
         }
-        if (category == 5) { // Đi bộ
-            if (!month) {
-                return new Detail("Số bước trung bình", "7.400", "bước/ngày", "74% mục tiêu",
-                        "Hôm nay: 5.200 / 10.000 bước", "Số bước theo ngày (Tuần này)",
-                        DAYS, new int[]{6500, 8200, 5400, 9000, 7600, 10500, 6200},
-                        new String[]{"6.500", "8.200", "5.400", "9.000", "7.600", "10.500", "6.200"},
-                        "Lịch sử đi bộ",
-                        new String[]{"Hôm nay", "Hôm qua", "T4"},
-                        new String[]{"5.200 bước (3,6 km)", "6.200 bước (4,3 km)", "5.400 bước (3,8 km)"});
-            }
-            return new Detail("Số bước trung bình", "7.100", "bước/ngày", "71% mục tiêu",
-                    "Hôm nay: 5.200 / 10.000 bước", "Số bước theo tuần (Tháng này)",
-                    WEEKS, new int[]{6800, 7200, 7500, 6900},
-                    new String[]{"6.800", "7.200", "7.500", "6.900"},
-                    "Lịch sử đi bộ",
-                    new String[]{"Tuần 4", "Tuần 3", "Tuần 2"},
-                    new String[]{"6.900 bước/ngày", "7.500 bước/ngày", "7.200 bước/ngày"});
+        Map<Long, Long> amt = store.getHabitAmounts(key);
+        if (amt.isEmpty()) {
+            return false;
         }
-        if (category == 6) { // Thiền
-            if (!month) {
-                return new Detail("Thời gian thiền trung bình", "12", "phút/ngày", "80% mục tiêu",
-                        "Hôm nay: 10 / 15 phút", "Thời gian thiền theo ngày (Tuần này)",
-                        DAYS, new int[]{10, 15, 5, 15, 12, 20, 10},
-                        new String[]{"10p", "15p", "5p", "15p", "12p", "20p", "10p"},
-                        "Lịch sử thiền",
-                        new String[]{"Hôm nay", "Hôm qua", "T4"},
-                        new String[]{"10 phút", "15 phút", "5 phút"});
+        long goal = Math.max(1, store.getHabitGoal(key));
+        String unit = "water".equals(key) ? "ml" : "walk".equals(key) ? "bước" : "phút";
+        String what = "water".equals(key) ? "Lượng nước" : "walk".equals(key) ? "Số bước" : "Thời gian đọc sách";
+        long ws = weekStart();
+        long ms = monthStart();
+        long from = month ? ms : ws;
+        long to = month ? ms + daysInMonth() - 1 : ws + 6;
+
+        long sum = 0;
+        int n = 0;
+        long max = goal;
+        for (long d = from; d <= Math.min(to, today); d++) {
+            Long v = amt.get(d);
+            if (v != null) {
+                sum += v;
+                n++;
+                max = Math.max(max, v);
             }
-            return new Detail("Thời gian thiền trung bình", "11", "phút/ngày", "73% mục tiêu",
-                    "Hôm nay: 10 / 15 phút", "Thời gian thiền theo tuần (Tháng này)",
-                    WEEKS, new int[]{10, 12, 11, 13},
-                    new String[]{"10p", "12p", "11p", "13p"},
-                    "Lịch sử thiền",
-                    new String[]{"Tuần 4", "Tuần 3", "Tuần 2"},
-                    new String[]{"13 phút/ngày", "11 phút/ngày", "12 phút/ngày"});
         }
-        // Tập luyện (category == 3)
+
+        tvDetailAvgTitle.setText(what + " trung bình");
+        tvHistoryTitle.setText("Lịch sử " + name.toLowerCase());
+        chartDetail.removeAllViews();
+        historyContainer.removeAllViews();
+
         if (!month) {
-            return new Detail("Thời gian tập luyện", "35", "phút/ngày", "78% mục tiêu",
-                    "Hôm nay: 20 / 45 phút", "Thời gian tập theo ngày (Tuần này)",
-                    DAYS, new int[]{30, 45, 5, 40, 35, 60, 35},
-                    new String[]{"30p", "45p", "5p", "40p", "35p", "60p", "35p"},
-                    "Lịch sử tập luyện",
-                    new String[]{"Hôm nay", "Hôm qua", "T4"},
-                    new String[]{"20 phút", "35 phút", "40 phút"});
+            tvDetailChartTitle.setText(what + " theo ngày (Tuần này)");
+            for (int i = 0; i < 7; i++) {
+                long d = ws + i;
+                Long v = amt.get(d);
+                long val = v == null ? 0 : v;
+                int h = val == 0 ? 4 : (int) Math.max(4, val * 160 / max);
+                addBarColumn(chartDetail, DAYS[i], d > today ? null : (val == 0 ? "—" : shortNum(val)),
+                        h, val >= goal ? BAR : LEVEL_COLORS[3], 8);
+            }
+        } else {
+            tvDetailChartTitle.setText(what + " theo tuần (Tháng này, trung bình mỗi ngày)");
+            for (int w = 0; w < 4; w++) {
+                long s = 0;
+                int c = 0;
+                for (int i = 0; i < 7; i++) {
+                    long d = ms + w * 7 + i;
+                    Long v = amt.get(d);
+                    if (v != null && d <= today) {
+                        s += v;
+                        c++;
+                    }
+                }
+                long avg = c == 0 ? 0 : s / c;
+                int h = avg == 0 ? 4 : (int) Math.max(4, avg * 160 / max);
+                addBarColumn(chartDetail, WEEKS[w], avg == 0 ? "—" : shortNum(avg), h, BAR, 20);
+            }
         }
-        return new Detail("Thời gian tập luyện", "32", "phút/ngày", "74% mục tiêu",
-                "Hôm nay: 20 / 45 phút", "Thời gian tập theo tuần (Tháng này)",
-                WEEKS, new int[]{30, 34, 33, 31},
-                new String[]{"30p", "34p", "33p", "31p"},
-                "Lịch sử tập luyện",
-                new String[]{"Tuần 4", "Tuần 3", "Tuần 2"},
-                new String[]{"31 phút/ngày", "33 phút/ngày", "34 phút/ngày"});
+
+        if (n == 0) {
+            tvDetailAvg.setText("--");
+            tvDetailUnit.setText("");
+            tvDetailGoal.setText("");
+        } else {
+            long avg = sum / n;
+            tvDetailAvg.setText(fmt(avg));
+            tvDetailUnit.setText(unit + "/ngày");
+            tvDetailGoal.setText((avg * 100 / goal) + "% mục tiêu");
+        }
+        Long t = amt.get(today);
+        tvDetailToday.setText("Hôm nay: " + fmt(t == null ? 0 : t) + " / " + fmt(goal) + " " + unit
+                + (t != null && t >= goal ? " ✓" : ""));
+
+        List<Long> recent = new ArrayList<>(amt.keySet());
+        java.util.Collections.reverse(recent);
+        int shown = 0;
+        for (long d : recent) {
+            if (d > today) {
+                continue;
+            }
+            long v = amt.get(d);
+            String left = d == today ? "Hôm nay" : d == today - 1 ? "Hôm qua"
+                    : StreakStore.weekdayLabel(d) + ", " + StreakStore.format(d);
+            addHistoryRow(left, fmt(v) + " / " + fmt(goal) + " " + unit + (v >= goal ? " ✓" : ""));
+            if (++shown == 5) {
+                break;
+            }
+        }
+        return true;
+    }
+
+    private void addHistoryRow(String left, String right) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rp.topMargin = dp(12);
+        row.addView(text(left, 12, MUTED, false), new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(text(right, 12, DARK, true));
+        historyContainer.addView(row, rp);
     }
 
     // ------------------------------------------------------------------ vẽ biểu đồ
@@ -462,8 +644,8 @@ public class StatisticsActivity extends AppCompatActivity {
         col.addView(lb, lp);
     }
 
-    /** Bản đồ thói quen theo tuần: 4 hàng thói quen x 7 ngày. */
-    private void buildWeekHeat() {
+    /** Bản đồ thói quen theo tuần: mỗi thói quen một hàng x 7 ngày. */
+    private void buildWeekHeat(long ws) {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.addView(new View(this), new LinearLayout.LayoutParams(dp(78), dp(1)));
@@ -475,7 +657,7 @@ public class StatisticsActivity extends AppCompatActivity {
         }
         heatContainer.addView(header);
 
-        for (int r = 0; r < HABITS.length; r++) {
+        for (String key : overviewKeys) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -483,12 +665,13 @@ public class StatisticsActivity extends AppCompatActivity {
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             rp.topMargin = dp(6);
 
-            TextView name = text(HABITS[r], 11, DARK, false);
-            row.addView(name, new LinearLayout.LayoutParams(dp(78),
+            row.addView(text(nameOf(key), 11, DARK, false), new LinearLayout.LayoutParams(dp(78),
                     LinearLayout.LayoutParams.WRAP_CONTENT));
             for (int c = 0; c < 7; c++) {
+                long d = ws + c;
+                int level = isChecked(key, d) ? 4 : (counted(d) ? 1 : 0);
                 View cell = new View(this);
-                cell.setBackground(pill(LEVEL_COLORS[WEEK_HEAT[r][c]], 4, 0));
+                cell.setBackground(pill(LEVEL_COLORS[level], 4, 0));
                 LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, dp(28), 1f);
                 cp.setMargins(dp(2), 0, dp(2), 0);
                 row.addView(cell, cp);
@@ -497,9 +680,11 @@ public class StatisticsActivity extends AppCompatActivity {
         }
     }
 
-    /** Bản đồ thói quen theo tháng: lịch 7 cột, ngày 1..31. */
-    private void buildMonthHeat() {
-        int rows = (MONTH_HEAT.length + 6) / 7;
+    /** Bản đồ thói quen theo tháng: lịch 7 cột (T2..CN), đúng thứ của ngày 1. */
+    private void buildMonthHeat(long ms) {
+        int dim = daysInMonth();
+        int offset = StreakStore.weekday(ms); // 0 = T2
+        int rows = (offset + dim + 6) / 7;
         for (int r = 0; r < rows; r++) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -508,18 +693,18 @@ public class StatisticsActivity extends AppCompatActivity {
             rp.topMargin = dp(r == 0 ? 0 : 6);
 
             for (int c = 0; c < 7; c++) {
-                int index = r * 7 + c;
+                int dayNum = r * 7 + c - offset + 1;
                 LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, dp(28), 1f);
                 cp.setMargins(dp(3), 0, dp(3), 0);
-                if (index < MONTH_HEAT.length) {
-                    int level = MONTH_HEAT[index];
-                    TextView cell = text(String.valueOf(index + 1), 11,
-                            level >= 3 ? WHITE : DARK, false);
+                if (dayNum >= 1 && dayNum <= dim) {
+                    int rate = dayRate(ms + dayNum - 1);
+                    int level = rate < 0 ? 0 : Math.min(4, rate / 20);
+                    TextView cell = text(String.valueOf(dayNum), 11, level >= 3 ? WHITE : DARK, false);
                     cell.setGravity(Gravity.CENTER);
                     cell.setBackground(pill(LEVEL_COLORS[level], 6, 0));
                     row.addView(cell, cp);
                 } else {
-                    row.addView(new View(this), cp); // ô trống cuối tháng
+                    row.addView(new View(this), cp); // ô trống đầu/cuối tháng
                 }
             }
             heatContainer.addView(row, rp);
