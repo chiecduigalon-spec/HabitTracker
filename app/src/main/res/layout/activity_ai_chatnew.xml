@@ -42,8 +42,21 @@
             android:textSize="30sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/btn_history"
+            app:layout_constraintEnd_toStartOf="@id/btn_api_key"
             app:layout_constraintStart_toEndOf="@id/btn_back"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageButton
+            android:id="@+id/btn_api_key"
+            android:layout_width="36dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_ai_circle_dark"
+            android:contentDescription="Cài đặt Gemini API key"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_ai_key"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btn_history"
             app:layout_constraintTop_toTopOf="parent" />
 
         <ImageButton
@@ -138,6 +151,27 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tv_greeting" />
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_chat"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/layout_input"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layout_disclaimer">
+
+        <LinearLayout
+            android:id="@+id/chat_messages"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="14dp"
+            android:paddingBottom="18dp" />
+    </androidx.core.widget.NestedScrollView>
 
     <!-- 4. Thanh nhập tin nhắn dưới cùng -->
     <androidx.constraintlayout.widget.ConstraintLayout

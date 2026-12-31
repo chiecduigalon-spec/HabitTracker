@@ -1041,6 +1041,18 @@
                         android:focusable="true" />
                 </LinearLayout>
 
+                <TextView
+                    android:id="@+id/tvJournalEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:padding="16dp"
+                    android:gravity="center"
+                    android:text="Chưa có bài viết nào. Hãy lưu nhật ký đầu tiên của bạn."
+                    android:textColor="#71815F"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
                 <!-- JOURNAL ITEM 1 -->
                 <LinearLayout
                     android:id="@+id/journalItem1"

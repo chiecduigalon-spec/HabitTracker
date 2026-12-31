@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">KAPPI</string>
+    <string name="app_name">KaPiPii</string>
 
     <!-- Màn Streak -->
     <string name="day_format">Day %d</string>
