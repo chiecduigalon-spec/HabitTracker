@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-
 public class StreakActivity extends AppCompatActivity {
 
     private static final int PRIMARY = 0xFF3F6212;
@@ -139,12 +138,9 @@ public class StreakActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Tự động check-in: chỉ cần đăng nhập và mở app trong ngày là được tính, không cần bấm nút.
-        boolean fresh = store.hasUser() && store.checkInToday(StreakStore.today());
+        // Hôm nay chưa check-in thì tự check-in và mở màn chúc mừng; đã check-in rồi thì không làm gì.
+        DailyCheckIn.onAppOpen(this);
         refreshUi(); // tính lại ngày giờ mỗi lần quay lại (kể cả qua nửa đêm / sang tuần mới)
-        if (fresh) {
-            showCongrats();
-        }
     }
 
     private void goHome() {
@@ -177,14 +173,6 @@ public class StreakActivity extends AppCompatActivity {
             default:
                 break;
         }
-    }
-
-    /** Mở màn chúc mừng với số "Day" hiện tại (gọi sau lần check-in tự động đầu tiên trong ngày). */
-    private void showCongrats() {
-        int streak = StreakStore.currentStreak(store.getDays(), StreakStore.today());
-        Intent intent = new Intent(this, CongratulationActivity.class);
-        intent.putExtra(CongratulationActivity.EXTRA_DAY, Math.max(1, streak));
-        startActivity(intent);
     }
 
     private void showDevMenu() {

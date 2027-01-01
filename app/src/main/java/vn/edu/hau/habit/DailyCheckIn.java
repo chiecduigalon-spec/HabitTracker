@@ -3,7 +3,6 @@ package vn.edu.hau.habit;
 import android.app.Activity;
 import android.content.Intent;
 
-
 public final class DailyCheckIn {
 
     private DailyCheckIn() {
@@ -19,7 +18,7 @@ public final class DailyCheckIn {
         }
         long today = StreakStore.today();
         if (!store.checkInToday(today)) {
-            return; // đã check-in hôm nay
+            return; // hôm nay đã check-in rồi
         }
         int streak = Math.max(1, StreakStore.currentStreak(store.getDays(), today));
         Intent intent = new Intent(activity, CongratulationActivity.class);
