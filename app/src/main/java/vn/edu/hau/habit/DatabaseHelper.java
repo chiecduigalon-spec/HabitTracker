@@ -282,4 +282,33 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insert(TABLE_MOOD_ENTRY, null, cv);
         return moodId;
     }
+
+    public String getOrCreateDefaultUser(String email, String displayName) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT user_id FROM " + TABLE_USER + " LIMIT 1", null);
+        if (c.moveToFirst()) {
+            String userId = c.getString(0);
+            c.close();
+            return userId;
+        }
+        c.close();
+        return insertUser(email, displayName, "Asia/Ho_Chi_Minh");
+    }
+
+    public void seedSampleDataIfEmpty(String userId, String todayDate) {
+        if (getCheckInCountByDate(userId, todayDate) > 0) return;
+
+        String h1 = insertHabit(userId, "Uống nước", "Sức khỏe", "quantitative", 2.0, "lít", todayDate, "daily", 127);
+        String h2 = insertHabit(userId, "Đọc sách", "Học tập", "quantitative", 15.0, "trang", todayDate, "daily", 127);
+        insertHabit(userId, "Đi ngủ sớm", "Sinh hoạt", "boolean", 1.0, "lần", todayDate, "daily", 127);
+
+        // Đánh dấu hoàn thành thử 2 thói quen trong ngày hôm nay
+        upsertCheckIn(h1, todayDate, 2.0, "Đã uống đủ nước");
+        upsertCheckIn(h2, todayDate, 15.0, "Đọc xong 1 chương");
+
+        // Thêm nhật ký mẫu cho ngày hôm nay
+        insertJournal(userId, "Suy nghĩ hôm nay",
+                "• Một ngày bình yên 🌿\n• Đọc 15 trang & uống 2L nước\n• Đang hoàn thành tốt thói quen! ✨",
+                todayDate);
+    }
 }

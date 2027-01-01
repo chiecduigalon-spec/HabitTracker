@@ -123,9 +123,9 @@
                         android:layout_height="match_parent"
                         android:layout_gravity="center"
                         android:progress="14"
-                        app:indicatorColor="@color/accent_orange"
+                        app:indicatorColor="@color/medium_green"
                         app:indicatorSize="145dp"
-                        app:trackColor="@color/medium_green"
+                        app:trackColor="@color/accent_orange"
                         app:trackCornerRadius="8dp"
                         app:trackThickness="14dp" />
 
@@ -152,6 +152,7 @@
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/tvStreakPercent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
@@ -768,7 +769,6 @@
                                 app:layout_constraintTop_toTopOf="parent">
 
                                 <TextView
-
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="NHẬT KÝ"
@@ -777,7 +777,6 @@
                                     android:textStyle="bold" />
 
                                 <TextView
-                                    android:id="@+id/tvJournalContent"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Suy nghĩ hôm nay"
@@ -787,13 +786,15 @@
                             </LinearLayout>
                         </androidx.constraintlayout.widget.ConstraintLayout>
 
+                        <!-- Chỉ giữ lại 1 TextView duy nhất này để hiển thị dữ liệu từ SQLite -->
                         <TextView
+                            android:id="@+id/tvJournalContent"
                             android:layout_width="wrap_content"
                             android:layout_height="0dp"
                             android:layout_marginTop="6dp"
                             android:layout_weight="1"
                             android:lineSpacingExtra="2dp"
-                            android:text="• Một ngày bình yên 🌿\n• Đọc 15 trang &amp; uống 2L nước\n• Hoàn thành hết thói quen! ✨"
+                            android:text="Chưa có nhật ký hôm nay."
                             android:textColor="@color/text_primary"
                             android:textSize="10.5sp" />
 
