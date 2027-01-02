@@ -48,7 +48,7 @@ public class StreakActivity extends AppCompatActivity {
     private final int[] chalLock = {R.id.imgChalLock1, R.id.imgChalLock2, R.id.imgChalLock3,
             R.id.imgChalLock4, R.id.imgChalLock5};
     /** Mục tiêu (số ngày) của từng thử thách. */
-    private final int[] chalGoal = {20, 10, 7, 5, 10};
+    private final int[] chalGoal = {7, 5, 7, 5, 7};
     /** Huy hiệu mở đầu: chỉ cần check-in 1 ngày. Không có thẻ thử thách, chỉ số = 7. */
     private static final int STARTER = 7;
     private static final String STARTER_NAME = "Khởi đầu suôn sẻ";
@@ -179,14 +179,14 @@ public class StreakActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Công cụ thử nghiệm")
                 .setItems(new String[]{
-                        "Nạp mẫu: chuỗi check-in 12 ngày (kết thúc hôm qua)",
-                        "Nạp mẫu: chuỗi check-in 19 ngày (check-in 1 lần nữa để mở huy hiệu kỉ lục)",
+                        "Nạp mẫu: chuỗi check-in 4 ngày (kết thúc hôm qua)",
+                        "Nạp mẫu: chuỗi check-in 6 ngày (check-in 1 lần nữa để mở huy hiệu kỉ lục)",
                         "Xóa check-in và huy hiệu (như tài khoản mới)"}, (d, which) -> {
                     long today = StreakStore.today();
                     if (which == 0) {
-                        store.loadDemo(today, 12);
+                        store.loadDemo(today, 4);
                     } else if (which == 1) {
-                        store.loadDemo(today, 19);
+                        store.loadDemo(today, 6);
                     } else {
                         store.clearAll();
                     }

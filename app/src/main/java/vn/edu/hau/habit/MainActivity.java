@@ -25,16 +25,10 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.progressindicator.CircularProgressIndicator;
 
-/**
- * Màn chính. Phần Chuỗi hiển thị số liệu THẬT từ StreakStore (cùng dữ liệu với màn Streak):
- *  - Banner trên cùng, vòng tròn "N ngày / CHUỖI x%", lịch tuần (✓ = ngày đã check-in),
- *  - thẻ "Chuỗi và nhật ký" (4 ngày gần nhất), "Thói quen: k/3" và nội dung nhật ký theo ngày đang chọn.
- * Mỗi lần vào màn chính: nếu hôm nay chưa check-in thì DailyCheckIn tự check-in và mở màn chúc mừng;
- * quay lại từ màn chúc mừng thì màn chính cập nhật ngay chuỗi mới.
- */
+
 public class MainActivity extends AppCompatActivity {
-    /** Vòng tròn chuỗi tính % theo thử thách kỉ lục 20 ngày (giống thanh đầu tiên ở màn Streak). */
-    private static final int RING_TARGET_DAYS = 20;
+    /** Vòng tròn chuỗi tính % theo thử thách kỉ lục 7 ngày (giống thanh đầu tiên ở màn Streak). */
+    private static final int RING_TARGET_DAYS = 7;
     /** 3 thói quen hiển thị ở thẻ "Thói quen" của màn chính. */
     private static final String[] HOME_HABITS = {"water", "book", "sleep"};
     private static final String[] HOME_HABIT_NAMES = {"Uống nước", "Đọc sách", "Đi ngủ"};
