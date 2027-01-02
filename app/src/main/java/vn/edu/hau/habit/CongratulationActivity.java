@@ -1,8 +1,10 @@
 package vn.edu.hau.habit;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -38,6 +40,21 @@ public class CongratulationActivity extends AppCompatActivity {
                 now.get(Calendar.MONTH) + 1,
                 now.get(Calendar.YEAR)));
 
-        findViewById(R.id.btnContinue).setOnClickListener(v -> finish());
+        // Nút "Tiếp tục" và phím Back đều về màn chính (Home)
+        findViewById(R.id.btnContinue).setOnClickListener(v -> goHome());
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                goHome();
+            }
+        });
+    }
+
+    /** Về màn chính: dùng lại màn chính đang có trong ngăn xếp, chưa có thì mở mới. */
+    private void goHome() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
     }
 }

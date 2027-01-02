@@ -17,6 +17,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
@@ -38,12 +39,23 @@ public class StatisticsActivity extends AppCompatActivity {
 
     private static final String[] DAYS = {"T2", "T3", "T4", "T5", "T6", "T7", "CN"};
     private static final String[] WEEKS = {"Tuần 1", "Tuần 2", "Tuần 3", "Tuần 4"};
-    private static final String[] CAT_NAMES = {"", "Nước", "Giấc ngủ", "Đọc sách", "Đi bộ"};
-    /** Khóa dữ liệu theo thứ tự chip: 0 Tất cả, 1 Nước, 2 Ngủ, 3 Đọc sách, 4 Đi bộ. */
-    private static final String[] KEYS = {null, "water", "sleep", "book", "walk"};
-    private static final String[] ALL_KEYS = {"checkin", "water", "sleep", "book", "walk"};
+    private static final String[] BASE_NAMES = {"", "Nước", "Giấc ngủ", "Đọc sách", "Đi bộ"};
+    /** Khóa dữ liệu theo thứ tự chip: 0 Tất cả, 1 Nước, 2 Ngủ, 3 Đọc sách, 4 Đi bộ (rồi tới thói quen tự tạo). */
+    private static final String[] BASE_KEYS = {null, "water", "sleep", "book", "walk"};
+    private static final String[] BASE_ALL = {"checkin", "water", "sleep", "book", "walk"};
 
-    private static String nameOf(String key) {
+    /** Tên / khóa theo thứ tự chip và khóa của mọi thói quen được thống kê (nạp lại mỗi lần vẽ). */
+    private final List<String> names = new ArrayList<>();
+    private final List<String> keys = new ArrayList<>();
+    private final List<String> allKeys = new ArrayList<>();
+    /** Lịch lặp (mask T2..CN) và tên của các thói quen tự tạo, theo khóa. */
+    private final Map<String, Integer> masks = new HashMap<>();
+    private final Map<String, String> titles = new HashMap<>();
+
+    private String nameOf(String key) {
+        if (titles.containsKey(key)) {
+            return titles.get(key);
+        }
         switch (key) {
             case "water": return "Uống nước";
             case "sleep": return "Đi ngủ";
@@ -57,7 +69,9 @@ public class StatisticsActivity extends AppCompatActivity {
     private int category = 0;
 
     private TextView tvTitle, tabWeek, tabMonth;
-    private TextView[] chips;
+    private final List<TextView> chips = new ArrayList<>();
+    private LinearLayout chipRow;
+    private String chipSig = "";
     private View sectionOverview, sectionDetail;
     private LinearLayout chartOverview, heatContainer, chartDetail, historyContainer;
     private TextView tvDetailAvgTitle, tvDetailAvg, tvDetailUnit, tvDetailGoal, tvDetailToday,
@@ -98,10 +112,13 @@ public class StatisticsActivity extends AppCompatActivity {
         tvTitle = findViewById(R.id.tvTitle);
         tabWeek = findViewById(R.id.tabWeek);
         tabMonth = findViewById(R.id.tabMonth);
-        // Thứ tự phải khớp với category: 0..6
-        chips = new TextView[]{findViewById(R.id.chipAll), findViewById(R.id.chipWater),
-                findViewById(R.id.chipSleep), findViewById(R.id.chipBook),
-                findViewById(R.id.chipWalk)};
+        // Thứ tự phải khớp với category: 0..4 (chip thói quen tự tạo được thêm phía sau, 5..)
+        chips.add(findViewById(R.id.chipAll));
+        chips.add(findViewById(R.id.chipWater));
+        chips.add(findViewById(R.id.chipSleep));
+        chips.add(findViewById(R.id.chipBook));
+        chips.add(findViewById(R.id.chipWalk));
+        chipRow = (LinearLayout) chips.get(0).getParent();
         sectionOverview = findViewById(R.id.sectionOverview);
         sectionDetail = findViewById(R.id.sectionDetail);
         chartOverview = findViewById(R.id.chartOverview);
@@ -148,9 +165,9 @@ public class StatisticsActivity extends AppCompatActivity {
             month = true;
             render(true);
         });
-        for (int i = 0; i < chips.length; i++) {
+        for (int i = 0; i < chips.size(); i++) {
             final int index = i;
-            chips[i].setOnClickListener(v -> {
+            chips.get(i).setOnClickListener(v -> {
                 category = index;
                 render(true);
             });
@@ -174,14 +191,79 @@ public class StatisticsActivity extends AppCompatActivity {
         startDay = store.getStartDay();
         data.clear();
         overviewKeys.clear();
+        allKeys.clear();
+        keys.clear();
+        names.clear();
+        masks.clear();
+        titles.clear();
+        allKeys.addAll(Arrays.asList(BASE_ALL));
+        keys.addAll(Arrays.asList(BASE_KEYS));
+        names.addAll(Arrays.asList(BASE_NAMES));
+        // Thói quen tạo ở màn "Tạo thói quen" tự được thêm vào thống kê
+        for (StreakStore.CustomHabit h : store.getCustomHabits()) {
+            allKeys.add(h.key);
+            keys.add(h.key);
+            names.add(h.title);
+            masks.put(h.key, h.mask);
+            titles.put(h.key, h.title);
+        }
         int total = 0;
-        for (String k : ALL_KEYS) {
+        for (String k : allKeys) {
             Set<Long> s = store.getHabitDays(k);
             data.put(k, s);
             total += s.size();
             overviewKeys.add(k);
         }
         anyData = total > 0;
+        if (category >= keys.size()) {
+            category = 0; // thói quen đang xem đã bị xóa
+        }
+    }
+
+    /** Ngày đó có đến hạn theo lịch lặp của thói quen không (thói quen có sẵn: mọi ngày). */
+    private boolean isDueKey(String key, long day) {
+        Integer m = masks.get(key);
+        return m == null || StreakStore.isDue(m, day);
+    }
+
+    /** Chuỗi hiện tại của một thói quen (thói quen tự tạo chỉ tính ngày đến hạn). */
+    private int streakOf(String key, Set<Long> set) {
+        Integer m = masks.get(key);
+        return m == null ? StreakStore.currentStreak(set, today) : StreakStore.dueStreak(set, today, m);
+    }
+
+    /** Thêm / bớt chip thói quen tự tạo ở cuối thanh chip cho khớp danh sách hiện có. */
+    private void syncChips() {
+        String sig = android.text.TextUtils.join("|", keys);
+        if (sig.equals(chipSig)) {
+            return;
+        }
+        chipSig = sig;
+        while (chips.size() > BASE_KEYS.length) {
+            chipRow.removeView(chips.remove(chips.size() - 1));
+        }
+        LinearLayout.LayoutParams last = (LinearLayout.LayoutParams) chips.get(BASE_KEYS.length - 1).getLayoutParams();
+        last.setMarginEnd(keys.size() > BASE_KEYS.length ? dp(8) : 0);
+        chips.get(BASE_KEYS.length - 1).setLayoutParams(last);
+        for (int i = BASE_KEYS.length; i < keys.size(); i++) {
+            final int index = i;
+            TextView c = new TextView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, dp(34));
+            lp.setMarginEnd(i == keys.size() - 1 ? 0 : dp(8));
+            c.setLayoutParams(lp);
+            c.setGravity(Gravity.CENTER);
+            c.setPadding(dp(16), 0, dp(16), 0);
+            c.setTextSize(13);
+            c.setSingleLine(true);
+            c.setText(names.get(i));
+            c.setOnClickListener(v -> {
+                category = index;
+                render(true);
+            });
+            chipRow.addView(c);
+            chips.add(c);
+        }
     }
 
     private boolean isChecked(String key, long day) {
@@ -196,7 +278,7 @@ public class StatisticsActivity extends AppCompatActivity {
         if (day >= startDay) {
             return true;
         }
-        for (String k : ALL_KEYS) {
+        for (String k : overviewKeys) {
             if (data.get(k).contains(day)) {
                 return true;
             }
@@ -212,6 +294,9 @@ public class StatisticsActivity extends AppCompatActivity {
         int done = 0;
         int need = 0;
         for (String k : overviewKeys) {
+            if (!isDueKey(k, day) && !isChecked(k, day)) {
+                continue; // thói quen tự tạo không đến hạn hôm đó: không tính
+            }
             need++;
             if (isChecked(k, day)) {
                 done++;
@@ -239,7 +324,7 @@ public class StatisticsActivity extends AppCompatActivity {
         int done = 0;
         int n = 0;
         for (long d = from; d <= to; d++) {
-            if (counted(d)) {
+            if (counted(d) && (isDueKey(key, d) || isChecked(key, d))) {
                 n++;
                 if (isChecked(key, d)) {
                     done++;
@@ -253,12 +338,13 @@ public class StatisticsActivity extends AppCompatActivity {
 
     private void render(boolean resetScroll) {
         loadData();
-        tvTitle.setText(category == 0 ? "Thống kê" : "Thống kê - " + CAT_NAMES[category]);
+        syncChips();
+        tvTitle.setText(category == 0 ? "Thống kê" : "Thống kê - " + names.get(category));
 
         styleTab(tabWeek, !month);
         styleTab(tabMonth, month);
-        for (int i = 0; i < chips.length; i++) {
-            styleChip(chips[i], i == category);
+        for (int i = 0; i < chips.size(); i++) {
+            styleChip(chips.get(i), i == category);
         }
 
         boolean overview = category == 0;
@@ -386,8 +472,8 @@ public class StatisticsActivity extends AppCompatActivity {
     // ---- chi tiết từng thói quen
 
     private void renderDetail() {
-        String key = KEYS[category];
-        String name = CAT_NAMES[category];
+        String key = keys.get(category);
+        String name = names.get(category);
         if (renderAmountDetail(key, name)) {
             return;
         }
@@ -407,7 +493,7 @@ public class StatisticsActivity extends AppCompatActivity {
             tvDetailChartTitle.setText(name + " theo ngày (Tuần này)");
             for (int i = 0; i < 7; i++) {
                 long d = ws + i;
-                boolean counted = counted(d);
+                boolean counted = counted(d) && (isDueKey(key, d) || isChecked(key, d));
                 boolean done = isChecked(key, d);
                 addBarColumn(chartDetail, DAYS[i], !counted ? null : (done ? "✓" : "—"),
                         done ? 160 : 4, done ? BAR : LEVEL_COLORS[0], 8);
@@ -435,7 +521,7 @@ public class StatisticsActivity extends AppCompatActivity {
         } else {
             tvDetailAvg.setText(String.valueOf(rate));
             tvDetailUnit.setText(month ? "% số ngày trong tháng" : "% số ngày trong tuần");
-            tvDetailGoal.setText("Streak: " + StreakStore.currentStreak(set, today) + " ngày");
+            tvDetailGoal.setText("Streak: " + streakOf(key, set) + " ngày");
             tvDetailToday.setText(isChecked(key, today)
                     ? "Hôm nay: đã hoàn thành ✓" : "Hôm nay: chưa hoàn thành");
         }
@@ -665,11 +751,14 @@ public class StatisticsActivity extends AppCompatActivity {
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             rp.topMargin = dp(6);
 
-            row.addView(text(nameOf(key), 11, DARK, false), new LinearLayout.LayoutParams(dp(78),
+            TextView rowName = text(nameOf(key), 11, DARK, false);
+            rowName.setSingleLine(true);
+            rowName.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            row.addView(rowName, new LinearLayout.LayoutParams(dp(78),
                     LinearLayout.LayoutParams.WRAP_CONTENT));
             for (int c = 0; c < 7; c++) {
                 long d = ws + c;
-                int level = isChecked(key, d) ? 4 : (counted(d) ? 1 : 0);
+                int level = isChecked(key, d) ? 4 : (counted(d) && isDueKey(key, d) ? 1 : 0);
                 View cell = new View(this);
                 cell.setBackground(pill(LEVEL_COLORS[level], 4, 0));
                 LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, dp(28), 1f);

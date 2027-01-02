@@ -137,6 +137,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvStreakNumber"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="365"
@@ -615,6 +616,7 @@
 
                     <!-- Card trên: CHUỖI VÀ NHẬT KÝ -->
                     <LinearLayout
+                        android:id="@+id/cardStreakJournal"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
                         android:layout_marginBottom="6dp"
@@ -638,6 +640,7 @@
                             android:background="#4E7030" />
 
                         <LinearLayout
+                            android:id="@+id/rowMiniDays"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"

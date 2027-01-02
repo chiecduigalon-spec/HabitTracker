@@ -17,7 +17,6 @@ public final class StreakStore {
 
     public enum DayState {CHECKED, TODAY_OPEN, MISSED, BEFORE_START, FUTURE}
 
-
     /** Số ngày kể từ 1/1/1970 theo giờ địa phương của máy. */
     public static long today() {
         long ms = System.currentTimeMillis();
@@ -106,6 +105,52 @@ public final class StreakStore {
             run = (d == prev + 1) ? run + 1 : 1;
             best = Math.max(best, run);
             prev = d;
+        }
+        return best;
+    }
+
+    /** Ngày đó có nằm trong lịch lặp của thói quen không (bit 0 = T2 ... bit 6 = CN; mask 0 = mọi ngày). */
+    public static boolean isDue(int mask, long day) {
+        return mask == 0 || (mask & (1 << weekday(day))) != 0;
+    }
+
+    /**
+     * Chuỗi hiện tại của thói quen tự tạo: số ngày ĐẾN HẠN liên tiếp đã hoàn thành, tính lùi từ hôm nay.
+     * Ngày không nằm trong lịch lặp thì bỏ qua (không làm đứt chuỗi). Hôm nay đến hạn mà chưa làm thì tính từ
+     * ngày đến hạn trước đó (chưa hết ngày nên chưa đứt chuỗi).
+     */
+    public static int dueStreak(Set<Long> done, long today, int mask) {
+        long d = today;
+        if (isDue(mask, d) && !done.contains(d)) {
+            d--;
+        }
+        int n = 0;
+        for (int guard = 0; guard < 3660; guard++, d--) {
+            if (!isDue(mask, d)) {
+                continue;
+            }
+            if (!done.contains(d)) {
+                break;
+            }
+            n++;
+        }
+        return n;
+    }
+
+    /** Chuỗi dài nhất của thói quen tự tạo (chỉ tính ngày đến hạn). */
+    public static int bestDueStreak(Set<Long> done, int mask) {
+        if (done.isEmpty()) {
+            return 0;
+        }
+        TreeSet<Long> sorted = new TreeSet<>(done);
+        int best = 0;
+        int run = 0;
+        for (long d = sorted.first(); d <= sorted.last(); d++) {
+            if (!isDue(mask, d)) {
+                continue;
+            }
+            run = sorted.contains(d) ? run + 1 : 0;
+            best = Math.max(best, run);
         }
         return best;
     }
@@ -279,6 +324,9 @@ public final class StreakStore {
         if ("checkin".equals(key)) {
             return getDays();
         }
+        if (key.startsWith(CUSTOM_PREFIX)) {
+            return customDays(key.substring(CUSTOM_PREFIX.length()));
+        }
         Set<Long> r = builtinDays(key);
         String uid = userId();
         if (uid != null) {
@@ -299,7 +347,79 @@ public final class StreakStore {
 
     /** Chuỗi hiện tại của một nhóm thói quen = tiến độ thử thách (quên một ngày thì về 0). */
     public synchronized int challengeStreak(String key, long today) {
+        if (key.startsWith(CUSTOM_PREFIX)) {
+            return dueStreak(getHabitDays(key), today, customMask(key));
+        }
         return currentStreak(getHabitDays(key), today);
+    }
+
+    // ---------------------------------------------------------------- thói quen tự tạo (màn "Tạo thói quen")
+
+    /** Khóa của thói quen tự tạo trong StreakStore: "h:" + habit_id. */
+    public static final String CUSTOM_PREFIX = "h:";
+
+    /** Thói quen tự tạo ở màn Thói quen mà không thuộc nhóm nước / sách / đi bộ / ngủ. */
+    public static final class CustomHabit {
+        public final String key;
+        public final String title;
+        public final int mask;
+
+        CustomHabit(String id, String title, int mask) {
+            this.key = CUSTOM_PREFIX + id;
+            this.title = title;
+            this.mask = mask;
+        }
+
+        /** Chỉ số huy hiệu ổn định cho thói quen này (từ 100 trở lên, không đụng huy hiệu có sẵn). */
+        public int badgeIndex() {
+            return 100 + (key.hashCode() & 0xFFFF);
+        }
+    }
+
+    /**
+     * Các thói quen người dùng đã tạo (đang hoạt động) mà tên không khớp nhóm có sẵn. Tạo thêm ở màn Thói quen
+     * thì lần mở màn Streak / Thống kê tiếp theo sẽ tự có thêm thử thách / chip tương ứng.
+     */
+    public synchronized List<CustomHabit> getCustomHabits() {
+        List<CustomHabit> r = new ArrayList<>();
+        String uid = userId();
+        if (uid == null) {
+            return r;
+        }
+        try {
+            for (DatabaseHelper.HabitRow h : helper.getHabitsForUser(uid)) {
+                if ("active".equals(h.status) && groupOf(h.title) == null) {
+                    r.add(new CustomHabit(h.id, h.title, h.weekdaysMask));
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // CSDL chưa sẵn sàng: coi như chưa có thói quen tự tạo
+        }
+        return r;
+    }
+
+    private int customMask(String key) {
+        for (CustomHabit h : getCustomHabits()) {
+            if (h.key.equals(key)) {
+                return h.mask;
+            }
+        }
+        return 0;
+    }
+
+    private Set<Long> customDays(String habitId) {
+        Set<Long> r = new TreeSet<>();
+        String uid = userId();
+        if (uid != null) {
+            for (String d : helper.getCheckInDates(uid, habitId)) {
+                try {
+                    r.add(fromIso(d));
+                } catch (RuntimeException ignored) {
+                    // bỏ qua ngày sai định dạng
+                }
+            }
+        }
+        return r;
     }
 
     /** Mục tiêu ngày của thói quen có sẵn (ml nước, phút đọc sách, bước chân; ngủ = 1). Lấy từ mục tiêu người dùng đã đặt. */
@@ -374,7 +494,19 @@ public final class StreakStore {
                 r.add(e.getKey());
             }
         }
+        if ("sleep".equals(key) && hasBedtime()) {
+            // Màn Thói quen chưa ghi "đã đi ngủ" theo từng ngày. Khi người dùng đã đặt giờ đi ngủ,
+            // ngày nào có mở app (check-in tự động) thì tính là ngày đi ngủ đúng nhịp.
+            r.addAll(getDays());
+        }
         return r;
+    }
+
+    /** Người dùng đã đặt giờ nhắc đi ngủ ở màn Thói quen chưa. */
+    private boolean hasBedtime() {
+        String uid = userId();
+        return app.getSharedPreferences("habit_goals", Context.MODE_PRIVATE)
+                .contains((uid == null ? "guest" : uid) + "_sleep_hour");
     }
 
     /** Gán tên thói quen vào nhóm có sẵn theo từ khóa (không phân biệt dấu / hoa thường). Không khớp = null. */

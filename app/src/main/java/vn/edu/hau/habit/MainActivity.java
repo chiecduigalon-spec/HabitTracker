@@ -3,6 +3,8 @@ package vn.edu.hau.habit;
 import android.os.Bundle;
 import android.content.Intent;
 import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -23,8 +25,11 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
+    private static final int RING_TARGET_DAYS = 20;
+    private static final String[] HOME_HABITS = {"water", "book", "sleep"};
 
     private DatabaseHelper dbHelper;
     private String currentUserId;
@@ -33,6 +38,10 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvJournalContent;
     private TextView tvHabitSub;
     private CircularProgressIndicator progressStreak;
+    private TextView tvTopBanner;
+    private TextView tvStreakNumber;
+    private ViewGroup rowMiniDays;
+    private StreakStore streakStore;
 
     private final List<DayData> weekDays = new ArrayList<>();
     private int selectedIndex = 0;
@@ -83,12 +92,21 @@ public class MainActivity extends AppCompatActivity {
 
         NavHelper.bind(this, R.id.nav_statistics, StatisticsActivity.class, true);
         NavHelper.bind(this, R.id.navHabit, MainHabitActivity.class, true);
+        NavHelper.bind(this, R.id.navAi, MainAiActivity.class, true);
+        NavHelper.bind(this, R.id.navProfile, AccountActivity.class, false);
+        NavHelper.bind(this, R.id.btnCenterCapy, MainActivity.class, false);
+        NavHelper.bind(this, R.id.layoutProgress, StreakActivity.class, false);
+        NavHelper.bind(this, R.id.cardStreakJournal, StreakActivity.class, false);
 
         layoutWeeklyDays = findViewById(R.id.layoutWeeklyDays);
         tvJournalContent = findViewById(R.id.tvJournalContent);
         tvHabitSub = findViewById(R.id.tvHabitSub);
         progressStreak = findViewById(R.id.progressStreak);
         tvStreakPercent =findViewById(R.id.tvStreakPercent);
+        tvTopBanner = findViewById(R.id.tvTopBanner);
+        tvStreakNumber = findViewById(R.id.tvStreakNumber);
+        rowMiniDays = findViewById(R.id.rowMiniDays);
+        streakStore = StreakStore.get(this);
 
         // Chỉ đọc dữ liệu của tài khoản đang đăng nhập; không tự tạo user hoặc dữ liệu mẫu.
         dbHelper = new DatabaseHelper(this);
@@ -112,9 +130,11 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (dbHelper != null && currentUserId != null) {
+            DailyCheckIn.onAppOpen(this);
             initWeekData();
             renderWeeklyCalendar();
             updateDashboardByDay(selectedIndex);
+            bindStreakSummary();
         }
     }
 
@@ -250,6 +270,7 @@ public class MainActivity extends AppCompatActivity {
                     selectedIndex = index;
                     renderWeeklyCalendar();
                     updateDashboardByDay(index);
+                    bindStreakSummary();
                 }
             });
 
@@ -280,6 +301,53 @@ public class MainActivity extends AppCompatActivity {
         return "Hoàn thành " + percent + "% thói quen ngày " + data.dateText;
     }
 
+    private static TextView textAt(ViewGroup parent, int index) {
+        if (parent != null && index < parent.getChildCount() && parent.getChildAt(index) instanceof TextView) {
+            return (TextView) parent.getChildAt(index);
+        }
+        return null;
+    }
+
+    private void bindStreakSummary() {
+        long today = StreakStore.today();
+        Set<Long> days = streakStore.getDays();
+        int current = StreakStore.currentStreak(days, today);
+        int percent = Math.min(100, current * 100 / RING_TARGET_DAYS);
+        if (tvTopBanner != null) {
+            tvTopBanner.setText(current > 0
+                    ? "✨ Chuỗi " + current + " ngày • Bạn đang làm rất tốt! ✨"
+                    : "✨ Mở app mỗi ngày để bắt đầu chuỗi của bạn! ✨");
+        }
+        if (tvStreakNumber != null) tvStreakNumber.setText(String.valueOf(current));
+        if (tvStreakPercent != null) tvStreakPercent.setText("CHUỖI\n" + percent + "%");
+        if (progressStreak != null) progressStreak.setProgress(percent);
+
+        if (rowMiniDays == null) return;
+        int green = 0xFF8BB954;
+        int orange = ContextCompat.getColor(this, R.color.orange_accent);
+        for (int i = 0; i < 4 && i < rowMiniDays.getChildCount(); i++) {
+            View child = rowMiniDays.getChildAt(i);
+            if (!(child instanceof ViewGroup)) continue;
+            ViewGroup col = (ViewGroup) child;
+            long day = today - 3 + i;
+            TextView label = textAt(col, 0);
+            if (label != null) label.setText(i == 3 ? "Hôm nay" : StreakStore.weekdayLabel(day));
+            if (col.getChildCount() > 1 && col.getChildAt(1) instanceof CircularProgressIndicator) {
+                CircularProgressIndicator circle = (CircularProgressIndicator) col.getChildAt(1);
+                int done = (days.contains(day) ? 1 : 0) + habitsDone(day);
+                circle.setIndicatorColor(i == 3 ? orange : green);
+                circle.setTrackColor(0xFF4E7030);
+                circle.setProgress(done * 100 / 4);
+            }
+        }
+    }
+
+    private int habitsDone(long day) {
+        int count = 0;
+        for (String key : HOME_HABITS) if (streakStore.getHabitDays(key).contains(day)) count++;
+        return count;
+    }
+
     private void updateDashboardByDay(int index) {
         DayData data = weekDays.get(index);
         selectedDbDate = data.dbDate;
@@ -289,16 +357,7 @@ public class MainActivity extends AppCompatActivity {
             tvHabitSub.setText(data.habitSummary);
         }
 
-        // 2. Cập nhật số % hoàn thành (cả vòng tròn và text bên trong)
-        int percent = (data.totalCount > 0) ? (data.doneCount * 100 / data.totalCount) : 0;
-        if (progressStreak != null) {
-            progressStreak.setProgress(percent);
-        }
-        if (tvStreakPercent != null) {
-            tvStreakPercent.setText("CHUỖI\n" + percent + "%");
-        }
-
-        // 3. Cập nhật nội dung Nhật ký (lấy cả title và body từ bảng JOURNAL_ENTRY)
+        // Cập nhật nội dung Nhật ký theo ngày đang chọn.
         if (tvJournalContent != null) {
             String[] journal = dbHelper.getJournalByDate(currentUserId, data.dbDate);
             if (journal != null && journal[1] != null && !journal[1].trim().isEmpty()) {
