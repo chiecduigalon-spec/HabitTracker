@@ -687,6 +687,43 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return count;
     }
 
+    /** Returns [completed habits, habits scheduled for this user's date]. */
+    public int[] getHabitProgressForDate(String userId, String localDate) {
+        int done = 0;
+        int total = 0;
+        int dayOfWeek;
+        try {
+            java.util.Calendar day = java.util.Calendar.getInstance();
+            day.setTime(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(localDate));
+            dayOfWeek = day.get(java.util.Calendar.DAY_OF_WEEK);
+        } catch (Exception e) {
+            return new int[]{0, 0};
+        }
+        int bit = 1 << (dayOfWeek == java.util.Calendar.SUNDAY ? 6 : dayOfWeek - 2);
+        String sql = "SELECT h.cadence_type,h.weekdays_mask,h.goal_value,ci.checkin_id,ci.value " +
+                "FROM habits h LEFT JOIN harbitLog ci ON ci.habit_id=h.habit_id AND ci.local_date=? " +
+                "WHERE h.user_id=? AND h.status='active' AND h.start_date<=?";
+        try (Cursor c = getReadableDatabase().rawQuery(sql, new String[]{localDate, userId, localDate})) {
+            while (c.moveToNext()) {
+                String cadence = c.getString(0);
+                int mask = c.isNull(1) ? 127 : c.getInt(1);
+                if ("weekly".equals(cadence) && (mask & bit) == 0) continue;
+                total++;
+                if (c.isNull(3)) continue;
+                if (c.isNull(4) || c.isNull(2) || c.getDouble(4) >= c.getDouble(2)) done++;
+            }
+        }
+        return new int[]{done, total};
+    }
+
+    public String getMoodCodeByDate(String userId, String localDate) {
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT mood_code FROM moods WHERE user_id=? AND substr(logged_at,1,10)=? ORDER BY logged_at DESC LIMIT 1",
+                new String[]{userId, localDate})) {
+            return c.moveToFirst() ? c.getString(0) : null;
+        }
+    }
+
     // 5. Thêm hoặc cập nhật nhật ký (JOURNAL_ENTRY)
     public String insertJournal(String userId, String title, String body, String entryDate) {
         SQLiteDatabase db = getWritableDatabase();
