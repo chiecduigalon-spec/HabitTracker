@@ -2,6 +2,7 @@ package vn.edu.hau.habit;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -39,6 +40,10 @@ public class CongratulationActivity extends AppCompatActivity {
                 now.get(Calendar.DAY_OF_MONTH),
                 now.get(Calendar.MONTH) + 1,
                 now.get(Calendar.YEAR)));
+
+        // Sao và confetti bay lên rồi rơi xuống, phủ lên cả màn (không chặn các nút)
+        ((ViewGroup) findViewById(android.R.id.content)).addView(new ConfettiView(this),
+                new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // Nút "Tiếp tục" và phím Back đều về màn chính (Home)
         findViewById(R.id.btnContinue).setOnClickListener(v -> goHome());
